@@ -5,9 +5,9 @@ import { n1 } from "@/lib/format";
 import { useMotion } from "@/lib/motion";
 import { clientToSvg, shortestDelta } from "@/lib/svg";
 
-const CX = 210;
+const CX = 252;
 const CY = 188;
-const AXLE = 28;
+const AXLE = 20;
 const LOAD = 80;
 const BUDGET = 20;
 
@@ -26,26 +26,29 @@ export function WheelLab({ passed, onPass }: LabProps) {
   const effort = LOAD / ratio;
   const can = effort <= BUDGET + 0.05;
   canRef.current = can;
-  const wheelR = 54 + (ratio - 2) * 16;
-  const turns = Math.abs(theta) / (2 * Math.PI);
+  const wheelR = AXLE * ratio;
+  const turns = theta / (2 * Math.PI);
   const pose = theta - Math.PI / 2;
   const bucketY = 324 - Math.min(turns, 1) * 120;
   const hx = CX + Math.cos(pose) * wheelR;
   const hy = CY + Math.sin(pose) * wheelR;
 
   function commit(next: number) {
-    thetaRef.current = next;
-    setTheta(next);
-    if (canRef.current && Math.abs(next) >= Math.PI * 2 - 0.03) onPassRef.current();
+    const bounded = Math.max(0, next);
+    thetaRef.current = bounded;
+    setTheta(bounded);
+    if (canRef.current && bounded >= Math.PI * 2 - 0.03) onPassRef.current();
   }
 
   function onDown(event: PointerEvent<SVGCircleElement>) {
     const svg = svgRef.current;
     if (!svg) return;
+    play.cancel();
     svg.setPointerCapture(event.pointerId);
     const p = clientToSvg(svg, event.clientX, event.clientY);
     last.current = Math.atan2(p.y - CY, p.x - CX);
-    if (!canRef.current) setError(`The axle still needs ${n1(effort)} N. Widen the wheel until 20 N is enough.`);
+    if (!canRef.current)
+      setError(`The axle still needs ${n1(effort)} N. Widen the wheel until 20 N is enough.`);
   }
 
   function onMove(event: PointerEvent<SVGSVGElement>) {
@@ -78,7 +81,9 @@ export function WheelLab({ passed, onPass }: LabProps) {
         thetaRef.current = value;
         setTheta(value);
       },
-      () => onPassRef.current(),
+      () => {
+        if (thetaRef.current >= Math.PI * 2 - 0.03) onPassRef.current();
+      },
     );
   }
 
@@ -118,11 +123,41 @@ export function WheelLab({ passed, onPass }: LabProps) {
         })}
         <circle cx={CX} cy={CY} r={wheelR} className="fill-none stroke-ink" strokeWidth={8} />
         <circle cx={CX} cy={CY} r={AXLE} className="fill-elevated stroke-accent" strokeWidth={6} />
-        <line x1={CX} y1={CY} x2={hx} y2={hy} className="stroke-ink" strokeWidth={4} strokeLinecap="round" />
+        <line
+          x1={CX}
+          y1={CY}
+          x2={hx}
+          y2={hy}
+          className="stroke-ink"
+          strokeWidth={4}
+          strokeLinecap="round"
+        />
         <circle cx={hx} cy={hy} r={14} className="fill-accent" />
-        <circle cx={CX} cy={CY} r={wheelR + 24} fill="transparent" className="cursor-grab" onPointerDown={onDown} />
-        <rect x={560} y={bucketY} width={80} height={52} rx={8} className="fill-bg stroke-ink" strokeWidth={2} />
-        <text x={600} y={bucketY + 26} textAnchor="middle" dominantBaseline="middle" fontSize={15} className="fill-ink">
+        <circle
+          cx={CX}
+          cy={CY}
+          r={wheelR + 24}
+          fill="transparent"
+          className="cursor-grab"
+          onPointerDown={onDown}
+        />
+        <rect
+          x={560}
+          y={bucketY}
+          width={80}
+          height={52}
+          rx={8}
+          className="fill-bg stroke-ink"
+          strokeWidth={2}
+        />
+        <text
+          x={600}
+          y={bucketY + 26}
+          textAnchor="middle"
+          dominantBaseline="middle"
+          fontSize={15}
+          className="fill-ink"
+        >
           80 N
         </text>
       </Stage>
@@ -150,12 +185,25 @@ export function WheelLab({ passed, onPass }: LabProps) {
         value={ratio}
         display={`${n1(ratio)}× the axle`}
         onChange={(value) => {
+          play.cancel();
+          last.current = null;
+          thetaRef.current = 0;
+          setTheta(0);
           setRatio(value);
           setError(null);
         }}
       />
-      <Job hint={hint} tone={error ? "bad" : can ? (passed ? "done" : "ready") : "idle"} action="Turn once" onAction={turn} done={passed}>
-        The bucket is 80 N. Your pull is 20 N. Size the wheel, then turn it one full revolution.
+      <Job
+        hint={hint}
+        tone={error ? "bad" : can ? (passed ? "done" : "ready") : "idle"}
+        action="Turn once"
+        onAction={turn}
+        done={passed}
+      >
+        The bucket is 80 N. Your pull is 20 N. Size the wheel, then turn clockwise one full
+        revolution. Counterclockwise unwinds; the bucket stops at its starting floor. Changing
+        radius starts a fresh trial. The bucket travel is schematic; the radius ratio is drawn to
+        scale.
       </Job>
     </div>
   );
