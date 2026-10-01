@@ -1,0 +1,253 @@
+import type { ButtonHTMLAttributes, PointerEvent, ReactNode, RefObject } from "react";
+import * as Slider from "@radix-ui/react-slider";
+import { Check } from "lucide-react";
+import { cn } from "@/lib/cn";
+
+export function Button({
+  variant = "primary",
+  className,
+  type = "button",
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "ghost" }) {
+  return (
+    <button
+      type={type}
+      className={cn(
+        "press inline-flex h-11 items-center justify-center gap-2 rounded-sm px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-50",
+        variant === "primary" && "w-full bg-accent text-accent-fg hover:opacity-90 sm:w-auto",
+        variant === "ghost" && "bg-transparent text-ink hover:bg-surface",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export function Segmented<T extends string>({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: T;
+  onChange: (value: T) => void;
+  options: { value: T; label: string }[];
+}) {
+  return (
+    <div
+      className="flex flex-wrap gap-1 rounded-md border border-line bg-bg p-1"
+      role="tablist"
+      aria-label={label}
+    >
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            onClick={() => onChange(option.value)}
+            className={cn(
+              "h-11 rounded-sm px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+              selected ? "bg-accent text-accent-fg" : "text-muted hover:text-ink",
+            )}
+          >
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function RangeField({
+  label,
+  value,
+  min,
+  max,
+  step,
+  display,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  display: string;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <label className="block">
+      <span className="flex items-baseline justify-between gap-3 text-sm">
+        <span className="font-medium">{label}</span>
+        <span className="font-mono text-muted tabular-nums">{display}</span>
+      </span>
+      <Slider.Root
+        className="relative mt-1 flex h-11 w-full touch-none items-center px-3"
+        min={min}
+        max={max}
+        step={step}
+        value={[value]}
+        onValueChange={([next]) => onChange(next ?? value)}
+        aria-label={label}
+      >
+        <Slider.Track className="relative h-1 grow rounded-full bg-line">
+          <Slider.Range className="absolute h-full rounded-full bg-accent" />
+        </Slider.Track>
+        <Slider.Thumb
+          className="relative block size-11 rounded-full bg-transparent before:absolute before:top-1/2 before:left-1/2 before:size-5 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-accent before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        />
+      </Slider.Root>
+    </label>
+  );
+}
+
+export function Readouts({
+  items,
+}: {
+  items: { label: string; value: string; hot?: boolean }[];
+}) {
+  return (
+    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-4">
+      {items.map((item) => (
+        <div key={item.label} className="bg-elevated px-3 py-3">
+          <dt className="text-xs font-medium text-muted">{item.label}</dt>
+          <dd
+            className={cn(
+              "mt-1 font-mono text-lg tabular-nums",
+              item.hot ? "text-accent" : "text-ink",
+            )}
+          >
+            {item.value}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export function CompareBar({
+  value,
+  mark,
+  valueLabel,
+  valueText,
+  mode,
+  caption,
+}: {
+  value: number;
+  mark: number;
+  valueLabel: string;
+  valueText: string;
+  mode: "under" | "over";
+  caption: string;
+}) {
+  const max = Math.max(value, mark, 0.001) * 1.22;
+  const valuePct = Math.min(100, (value / max) * 100);
+  const markPct = Math.min(100, (mark / max) * 100);
+  const clear = mode === "under" ? value <= mark + 0.051 : value + 0.051 >= mark;
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-3 text-sm">
+        <span className="text-muted">{valueLabel}</span>
+        <span className={cn("font-mono tabular-nums", clear ? "text-ok" : "text-ink")}>{valueText}</span>
+      </div>
+      <div className="relative mt-2 h-8">
+        <div className="absolute inset-x-0 top-3 h-2 rounded-full bg-line">
+          <div className="h-full rounded-full bg-accent" style={{ width: `${valuePct}%` }} />
+        </div>
+        <div className="absolute top-1 h-6 w-px bg-ink" style={{ left: `${markPct}%` }} />
+      </div>
+      <p className="mt-1 text-xs text-muted">{caption}</p>
+    </div>
+  );
+}
+
+export function Job({
+  children,
+  hint,
+  tone,
+  action,
+  onAction,
+  done,
+  secondary,
+}: {
+  children: ReactNode;
+  hint: string;
+  tone: "idle" | "ready" | "bad" | "done";
+  action: string;
+  onAction: () => void;
+  done: boolean;
+  secondary?: { label: string; onClick: () => void };
+}) {
+  return (
+    <section className="rounded-xl border border-line bg-elevated p-4">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-sans text-sm font-medium text-muted">The job</h2>
+        {done ? (
+          <span className="inline-flex items-center gap-1 text-sm font-medium text-ok">
+            <Check className="size-4" aria-hidden="true" />
+            Recorded
+          </span>
+        ) : null}
+      </div>
+      <p className="mt-2 max-w-xl text-pretty text-ink">{children}</p>
+      <p
+        role="status"
+        className={cn(
+          "mt-3 max-w-xl text-sm text-pretty",
+          tone === "bad" && "text-warn",
+          (tone === "ready" || tone === "done") && "text-ok",
+          tone === "idle" && "text-muted",
+        )}
+      >
+        {hint}
+      </p>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <Button onClick={onAction}>{done ? `${action} again` : action}</Button>
+        {secondary ? (
+          <Button variant="ghost" onClick={secondary.onClick}>
+            {secondary.label}
+          </Button>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+export function Stage({
+  label,
+  viewBox = "0 0 720 400",
+  svgRef,
+  children,
+  onPointerMove,
+  onPointerUp,
+  onPointerCancel,
+}: {
+  label: string;
+  viewBox?: string;
+  svgRef?: RefObject<SVGSVGElement | null>;
+  children: ReactNode;
+  onPointerMove?: (event: PointerEvent<SVGSVGElement>) => void;
+  onPointerUp?: (event: PointerEvent<SVGSVGElement>) => void;
+  onPointerCancel?: (event: PointerEvent<SVGSVGElement>) => void;
+}) {
+  return (
+    <div className="overflow-hidden rounded-xl border border-line bg-elevated">
+      <svg
+        ref={svgRef}
+        viewBox={viewBox}
+        role="img"
+        aria-label={label}
+        className="stage-svg block h-auto w-full touch-none select-none"
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+      >
+        {children}
+      </svg>
+    </div>
+  );
+}

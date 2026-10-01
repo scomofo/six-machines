@@ -1,0 +1,38 @@
+{
+  "url": "http://127.0.0.1:8081/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "Six Machines",
+      "hasCanvas": false,
+      "bodyTextLen": 841,
+      "bodyTextHash": "5993809d737e7f4dcd6757e7cbf7a85d1adbddeb620c1ecff91756adb21d1ee3",
+      "bodyTextPrefix": "Workshop course Six Machines 0 of 6 01 Lever 02 Wheel and axle 0",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "Six Machines",
+      "hasCanvas": false,
+      "bodyTextLen": 841,
+      "bodyTextHash": "5993809d737e7f4dcd6757e7cbf7a85d1adbddeb620c1ecff91756adb21d1ee3",
+      "bodyTextPrefix": "Workshop course Six Machines 0 of 6 01 Lever 02 Wheel and axle 0",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-built.json",
+  "divergesFromBaseline": false,
+  "baselineReasons": []
+}
