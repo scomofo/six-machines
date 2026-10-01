@@ -7,6 +7,7 @@ import { clientToSvg, shortestDelta } from "@/lib/svg";
 
 const RESIST = 800;
 const BUDGET = 25;
+const TARGET_DEPTH = 12;
 const DIAL = { x: 530, y: 210 };
 
 export function ScrewLab({ passed, onPass }: LabProps) {
@@ -26,9 +27,8 @@ export function ScrewLab({ passed, onPass }: LabProps) {
   const effort = RESIST / ma;
   const can = effort <= BUDGET + 0.05;
   canRef.current = can;
-  const turns = Math.abs(theta) / (2 * Math.PI);
-  const shown = Math.min(turns, 3);
-  const depthPx = shown * pitch * 4.2;
+  const turns = theta / (2 * Math.PI);
+  const depthPx = Math.min(turns * pitch, TARGET_DEPTH) * 4.2;
   const handleR = 48 + (radius - 25) * 1.05;
 
   const boardTop = 176;
@@ -40,18 +40,24 @@ export function ScrewLab({ passed, onPass }: LabProps) {
   const gap = Math.max(8, pitch * 2.1);
 
   function commit(next: number) {
-    thetaRef.current = next;
-    setTheta(next);
-    if (canRef.current && Math.abs(next) >= Math.PI * 2 - 0.03) onPassRef.current();
+    const bounded = Math.max(0, Math.min(next, (2 * Math.PI * TARGET_DEPTH) / pitch));
+    thetaRef.current = bounded;
+    setTheta(bounded);
+    if (canRef.current && (bounded * pitch) / (2 * Math.PI) >= TARGET_DEPTH - 0.01)
+      onPassRef.current();
   }
 
   function onDown(event: PointerEvent) {
     const svg = svgRef.current;
     if (!svg) return;
+    play.cancel();
     svg.setPointerCapture(event.pointerId);
     const p = clientToSvg(svg, event.clientX, event.clientY);
     last.current = Math.atan2(p.y - DIAL.y, p.x - DIAL.x);
-    if (!canRef.current) setError(`The wood holds. Ideal effort is ${n1(effort)} N. Ease the pitch or lengthen the handle.`);
+    if (!canRef.current)
+      setError(
+        `The wood holds. Ideal effort is ${n1(effort)} N. Ease the pitch or lengthen the handle.`,
+      );
   }
 
   function onMove(event: PointerEvent<SVGSVGElement>) {
@@ -71,20 +77,24 @@ export function ScrewLab({ passed, onPass }: LabProps) {
 
   function turn() {
     if (!can) {
-      setError(`It will not turn. The screw asks for ${n1(effort)} N, and your hand supplies ${BUDGET} N.`);
+      setError(
+        `It will not turn. The screw asks for ${n1(effort)} N, and your hand supplies ${BUDGET} N.`,
+      );
       return;
     }
     setError(null);
     const start = thetaRef.current;
     play(
       start,
-      start + Math.PI * 2,
+      (2 * Math.PI * TARGET_DEPTH) / pitch,
       800,
       (value) => {
         thetaRef.current = value;
         setTheta(value);
       },
-      () => onPassRef.current(),
+      () => {
+        if ((thetaRef.current * pitch) / (2 * Math.PI) >= TARGET_DEPTH - 0.01) onPassRef.current();
+      },
     );
   }
 
@@ -95,9 +105,9 @@ export function ScrewLab({ passed, onPass }: LabProps) {
 
   const coach = `Ideal effort is ${n1(effort)} N. Shorten the pitch or lengthen the handle until it is ${BUDGET} N or less.`;
   const readyHint =
-    turns >= 1
-      ? `One turn advanced the screw ${n1(pitch)} mm. Advantage ${n1(ma)}×.`
-      : "The wood will take it. Turn the handle once around.";
+    turns * pitch >= TARGET_DEPTH - 0.01
+      ? `The screw advanced 12 mm in ${n1(turns)} turns. Each turn advances ${n1(pitch)} mm; advantage ${n1(ma)}×.`
+      : "Drive to the same 12 mm depth. A finer pitch needs more turns.";
   const hint = error ?? (can ? readyHint : coach);
 
   return (
@@ -110,11 +120,26 @@ export function ScrewLab({ passed, onPass }: LabProps) {
         onPointerUp={onUp}
         onPointerCancel={onUp}
       >
-        <rect x={48} y={boardTop} width={250} height={200} rx={8} className="fill-bg stroke-line" strokeWidth={2} />
+        <rect
+          x={48}
+          y={boardTop}
+          width={250}
+          height={200}
+          rx={8}
+          className="fill-bg stroke-line"
+          strokeWidth={2}
+        />
         <text x={64} y={boardTop + 22} fontSize={13} className="fill-muted">
           Board
         </text>
-        <rect x={154} y={shankTop} width={44} height={shankLen} className="fill-elevated stroke-ink" strokeWidth={2} />
+        <rect
+          x={154}
+          y={shankTop}
+          width={44}
+          height={shankLen}
+          className="fill-elevated stroke-ink"
+          strokeWidth={2}
+        />
         {threads.map((y) => (
           <line
             key={y}
@@ -172,6 +197,7 @@ export function ScrewLab({ passed, onPass }: LabProps) {
           { label: "Handle", value: `${n1(radius)} mm` },
           { label: "Advantage", value: `${n1(ma)}×`, hot: can },
           { label: "Ideal effort", value: `${n1(effort)} N`, hot: can },
+          { label: "Advance", value: `${n1(turns * pitch)} mm` },
         ]}
       />
       <CompareBar
@@ -191,6 +217,10 @@ export function ScrewLab({ passed, onPass }: LabProps) {
           value={pitch}
           display={`${n1(pitch)} mm per turn`}
           onChange={(value) => {
+            play.cancel();
+            last.current = null;
+            thetaRef.current = 0;
+            setTheta(0);
             setPitch(value);
             setError(null);
           }}
@@ -203,13 +233,26 @@ export function ScrewLab({ passed, onPass }: LabProps) {
           value={radius}
           display={`${n1(radius)} mm`}
           onChange={(value) => {
+            play.cancel();
+            last.current = null;
+            thetaRef.current = 0;
+            setTheta(0);
             setRadius(value);
             setError(null);
           }}
         />
       </div>
-      <Job hint={hint} tone={error ? "bad" : can ? (passed ? "done" : "ready") : "idle"} action="Turn once" onAction={turn} done={passed}>
-        The wood resists with 800 N along the screw. Keep your effort at 25 N or under, then turn the handle once around.
+      <Job
+        hint={hint}
+        tone={error ? "bad" : can ? (passed ? "done" : "ready") : "idle"}
+        action="Drive to 12 mm"
+        onAction={turn}
+        done={passed}
+      >
+        This is a single-start screw: lead (advance per turn) equals pitch (spacing between
+        threads). The wood resists with 800 N along the screw. Keep your effort at 25 N or under,
+        then turn clockwise until it advances 12 mm. Counterclockwise retracts to the starting
+        surface. Changing pitch or handle radius resets the trial.
       </Job>
     </div>
   );

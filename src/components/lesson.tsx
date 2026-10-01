@@ -38,10 +38,33 @@ export function BeatRail({
               type="button"
               role="tab"
               aria-selected={selected}
+              tabIndex={selected ? 0 : -1}
+              onKeyDown={(event) => {
+                const index = BEATS.findIndex((item) => item.id === beat.id);
+                const nextIndex =
+                  event.key === "ArrowRight"
+                    ? (index + 1) % BEATS.length
+                    : event.key === "ArrowLeft"
+                      ? (index + BEATS.length - 1) % BEATS.length
+                      : event.key === "Home"
+                        ? 0
+                        : event.key === "End"
+                          ? BEATS.length - 1
+                          : null;
+                if (nextIndex === null) return;
+                event.preventDefault();
+                onChange(BEATS[nextIndex].id);
+                (
+                  event.currentTarget.parentElement?.children[nextIndex] as
+                    HTMLButtonElement | undefined
+                )?.focus();
+              }}
               onClick={() => onChange(beat.id)}
               className={cn(
                 "min-h-11 rounded-lg border px-3 py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
-                selected ? "border-line bg-elevated" : "border-transparent bg-transparent hover:bg-surface",
+                selected
+                  ? "border-line bg-elevated"
+                  : "border-transparent bg-transparent hover:bg-surface",
               )}
             >
               <span className="flex items-center justify-between gap-2">
@@ -99,7 +122,10 @@ export function TradeBoard({
           display={spec.format(value)}
           onChange={(next) => {
             setValue(next);
-            setSpan((current) => ({ lo: Math.min(current.lo, next), hi: Math.max(current.hi, next) }));
+            setSpan((current) => ({
+              lo: Math.min(current.lo, next),
+              hi: Math.max(current.hi, next),
+            }));
           }}
         />
         <div className="mt-1 flex justify-between text-xs text-muted">
@@ -107,7 +133,12 @@ export function TradeBoard({
           <span>{spec.high}</span>
         </div>
         <div className="mt-5 space-y-4">
-          <Meter label={spec.effortLabel} text={`${n1(effort)} N`} fraction={effort / effortMax} tone="accent" />
+          <Meter
+            label={spec.effortLabel}
+            text={`${n1(effort)} N`}
+            fraction={effort / effortMax}
+            tone="accent"
+          />
           <Meter
             label={spec.distanceLabel}
             text={`${n1(distanceShown)} ${distanceUnit}`}
@@ -121,11 +152,15 @@ export function TradeBoard({
           <Readout label="Work" value={`${n1(feelWork(spec, value))} J`} hot />
         </dl>
         <p className="mt-3 text-sm text-pretty text-muted">
-          Work is effort times distance. It stays put while the two bars trade.
+          For a constant force along the motion, work (joules, J) = force (newtons, N) × distance
+          (metres, m). These comparisons keep the output task fixed and assume slow motion with no
+          friction or deformation losses.
         </p>
       </div>
       <p role="status" className={cn("text-sm text-pretty", ready ? "text-ok" : "text-muted")}>
-        {ready ? "Both ends. The lighter push was paid for in distance." : "Drag the control out to both ends."}
+        {ready
+          ? "Both ends. The lighter push was paid for in distance."
+          : "Drag the control out to both ends."}
       </p>
       {ready ? <Button onClick={onContinue}>Prediction</Button> : null}
     </div>
@@ -151,7 +186,13 @@ function Meter({
         <span className="font-mono text-muted tabular-nums">{text}</span>
       </div>
       <div className="mt-2 h-2 rounded-full bg-line">
-        <div className={cn("meter-fill h-full rounded-full", tone === "accent" ? "bg-accent" : "bg-ink")} style={{ width }} />
+        <div
+          className={cn(
+            "meter-fill h-full rounded-full",
+            tone === "accent" ? "bg-accent" : "bg-ink",
+          )}
+          style={{ width }}
+        />
       </div>
     </div>
   );
@@ -161,7 +202,14 @@ function Readout({ label, value, hot }: { label: string; value: string; hot?: bo
   return (
     <div className="bg-elevated px-3 py-3">
       <dt className="text-xs font-medium text-muted">{label}</dt>
-      <dd className={cn("mt-1 font-mono text-base tabular-nums sm:text-lg", hot ? "text-accent" : "text-ink")}>{value}</dd>
+      <dd
+        className={cn(
+          "mt-1 font-mono text-base tabular-nums sm:text-lg",
+          hot ? "text-accent" : "text-ink",
+        )}
+      >
+        {value}
+      </dd>
     </div>
   );
 }
@@ -179,7 +227,13 @@ export function PredictBoard({
 }) {
   const spec = PREDICT[machine];
   return (
-    <PredictForm key={`${machine}-${done ? "done" : "open"}`} spec={spec} done={done} onSolved={onSolved} onContinue={onContinue} />
+    <PredictForm
+      key={`${machine}-${done ? "done" : "open"}`}
+      spec={spec}
+      done={done}
+      onSolved={onSolved}
+      onContinue={onContinue}
+    />
   );
 }
 
@@ -197,7 +251,9 @@ function PredictForm({
   const [value, setValue] = useState(done ? spec.answer : spec.start);
   const [misses, setMisses] = useState(0);
   const [revealed, setRevealed] = useState(done);
-  const [verdict, setVerdict] = useState<"idle" | "high" | "low" | "match">(done ? "match" : "idle");
+  const [verdict, setVerdict] = useState<"idle" | "high" | "low" | "match">(
+    done ? "match" : "idle",
+  );
   const matched = verdict === "match";
 
   function lock() {
@@ -243,10 +299,12 @@ function PredictForm({
         >
           {status}
         </p>
-        {misses > 0 && !matched && !revealed ? <p className="mt-2 max-w-xl text-sm text-pretty text-muted">{spec.hint}</p> : null}
+        {misses > 0 && !matched && !revealed ? (
+          <p className="mt-2 max-w-xl text-sm text-pretty text-muted">{spec.hint}</p>
+        ) : null}
         {revealed && !matched ? (
           <p className="mt-2 max-w-xl text-sm text-pretty text-muted">
-            The value is {spec.format(spec.answer)}. Set the control there and lock it.
+            {spec.why} The value is {spec.format(spec.answer)}. Set the control there and lock it.
           </p>
         ) : null}
         {matched ? <p className="mt-2 max-w-xl text-sm text-pretty text-ink">{spec.why}</p> : null}
@@ -292,7 +350,8 @@ export function Bargain({
         <p className="font-mono text-xs text-muted tabular-nums">07</p>
         <h1 className="display mt-1">The bargain</h1>
         <p className="mt-3 text-pretty text-muted">
-          Finish the six jobs on the bench. This page asks you to name the machine that fits a situation.
+          Complete Feel, Predict, and Bench for all six machines. This page asks you to name the
+          machine that fits a situation.
         </p>
         <ul className="mt-6 space-y-2">
           {remaining.map((item) => (
@@ -317,8 +376,9 @@ export function Bargain({
         <p className="font-mono text-xs text-muted tabular-nums">07</p>
         <h1 className="display mt-1">The bargain</h1>
         <p className="mt-3 text-pretty">
-          The screw is a ramp wrapped around a shaft. The wedge is two ramps back to back. The wheel is a lever that
-          never stops turning. Less force, more distance — the six machines are one bargain.
+          The screw is a ramp wrapped around a shaft. The wedge is two ramps back to back. The wheel
+          is a lever that never stops turning. Less force, more distance — the six machines are one
+          bargain.
         </p>
         <ul className="mt-6 space-y-3">
           {SCENES.map((scene) => {
@@ -357,7 +417,13 @@ function BargainRound({ onDone }: { onDone: () => void }) {
   const scene = SCENES[step];
   if (!scene) return null;
   const matched = picked === scene.answer;
-  const status = matched ? scene.why : picked == null ? "Choose the machine." : misses >= 2 ? scene.why : scene.nudge;
+  const status = matched
+    ? scene.why
+    : picked == null
+      ? "Choose the machine."
+      : misses >= 2
+        ? scene.why
+        : scene.nudge;
 
   function choose(id: MachineId) {
     if (matched) return;
@@ -382,7 +448,11 @@ function BargainRound({ onDone }: { onDone: () => void }) {
       </p>
       <h1 className="display mt-1">The bargain</h1>
       <p className="mt-3 text-pretty">{scene.prompt}</p>
-      <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Machines">
+      <div
+        className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3"
+        role="group"
+        aria-label="Machines"
+      >
         {MACHINES.map((item) => {
           const correct = matched && item.id === scene.answer;
           const wrong = picked === item.id && !matched;
@@ -405,7 +475,10 @@ function BargainRound({ onDone }: { onDone: () => void }) {
       </div>
       <p
         role="status"
-        className={cn("mt-4 text-sm text-pretty", matched ? "text-ok" : picked ? "text-warn" : "text-muted")}
+        className={cn(
+          "mt-4 text-sm text-pretty",
+          matched ? "text-ok" : picked ? "text-warn" : "text-muted",
+        )}
       >
         {status}
       </p>
