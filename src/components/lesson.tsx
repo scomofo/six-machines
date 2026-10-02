@@ -87,15 +87,20 @@ export function TradeBoard({
   done,
   onExplored,
   onContinue,
+  value: selectedValue,
+  onValueChange,
 }: {
   machine: MachineId;
   done: boolean;
   onExplored: () => void;
   onContinue: () => void;
+  value?: number;
+  onValueChange?: (value: number) => void;
 }) {
   const spec = FEEL[machine];
-  const [value, setValue] = useState(spec.start);
-  const [span, setSpan] = useState({ lo: spec.start, hi: spec.start });
+  const [localValue, setLocalValue] = useState(spec.start);
+  const value = selectedValue ?? localValue;
+  const [span, setSpan] = useState({ lo: value, hi: value });
   const reach = spec.max - spec.min;
   const explored = span.lo <= spec.min + reach * 0.08 && span.hi >= spec.max - reach * 0.08;
   const ready = done || explored;
@@ -124,7 +129,8 @@ export function TradeBoard({
             value={value}
             display={spec.format(value)}
             onChange={(next) => {
-              setValue(next);
+              setLocalValue(next);
+              onValueChange?.(next);
               setSpan((current) => ({
                 lo: Math.min(current.lo, next),
                 hi: Math.max(current.hi, next),
