@@ -82,7 +82,9 @@ export function PulleyLab({ passed, onPass }: LabProps) {
 
   function haul() {
     if (!can) {
-      setError(`Still ${n1(effort)} N. A fixed pulley only redirects force. Four strands bring it to 50 N.`);
+      setError(
+        `Still ${n1(effort)} N. A fixed pulley only redirects force. Four strands bring it to 50 N.`,
+      );
       return;
     }
     setError(null);
@@ -130,7 +132,15 @@ export function PulleyLab({ passed, onPass }: LabProps) {
         onPointerUp={onUp}
         onPointerCancel={onUp}
       >
-        <line x1={80} y1={40} x2={640} y2={40} className="stroke-ink" strokeWidth={6} strokeLinecap="round" />
+        <line
+          x1={80}
+          y1={40}
+          x2={640}
+          y2={40}
+          className="stroke-ink"
+          strokeWidth={6}
+          strokeLinecap="round"
+        />
         {system === "fixed" ? <Fixed rope={rope} onDown={onDown} /> : null}
         {system === "movable" ? <Movable rope={rope} onDown={onDown} /> : null}
         {system === "tackle" ? <Tackle rope={rope} onDown={onDown} /> : null}
@@ -162,7 +172,8 @@ export function PulleyLab({ passed, onPass }: LabProps) {
         done={passed}
         secondary={{ label: "Slack the rope", onClick: slack }}
       >
-        The load is 200 N. You can pull with 50 N. Choose a system that can hold it, then haul a meter of rope.
+        The load is 200 N. You can pull with 50 N. Choose a system that can hold it, then haul a
+        meter of rope.
       </Job>
     </div>
   );
@@ -171,8 +182,23 @@ export function PulleyLab({ passed, onPass }: LabProps) {
 function LoadBox({ x, y }: { x: number; y: number }) {
   return (
     <g pointerEvents="none">
-      <rect x={x - 44} y={y} width={88} height={52} rx={8} className="fill-bg stroke-ink" strokeWidth={2} />
-      <text x={x} y={y + 26} textAnchor="middle" dominantBaseline="middle" fontSize={15} className="fill-ink">
+      <rect
+        x={x - 44}
+        y={y}
+        width={88}
+        height={52}
+        rx={8}
+        className="fill-bg stroke-ink"
+        strokeWidth={2}
+      />
+      <text
+        x={x}
+        y={y + 26}
+        textAnchor="middle"
+        dominantBaseline="middle"
+        fontSize={15}
+        className="fill-ink"
+      >
         200 N
       </text>
     </g>
@@ -217,16 +243,16 @@ function Fixed({ rope, onDown }: { rope: number; onDown: (event: PointerEvent) =
 
 function Movable({ rope, onDown }: { rope: number; onDown: (event: PointerEvent) => void }) {
   const pulleyY = 292 - (rope / 2) * SCALE;
-  const handY = 292 - rope * SCALE;
+  const handY = 150 - rope * SCALE;
   return (
     <g>
       <line x1={196} y1={292} x2={250} y2={292} className="stroke-line" strokeDasharray="4 4" />
-      <line x1={210} y1={40} x2={210} y2={pulleyY} className="stroke-ink" strokeWidth={2} />
+      <line x1={218} y1={40} x2={218} y2={pulleyY} className="stroke-ink" strokeWidth={2} />
       <circle cx={246} cy={pulleyY} r={28} className="fill-elevated stroke-ink" strokeWidth={3} />
       <circle cx={246} cy={pulleyY} r={4} className="fill-ink" />
-      <line x1={274} y1={pulleyY} x2={460} y2={handY} className="stroke-ink" strokeWidth={2} />
+      <line x1={274} y1={pulleyY} x2={274} y2={handY} className="stroke-ink" strokeWidth={2} />
       <LoadBox x={246} y={pulleyY + 30} />
-      <Hand x={460} y={handY} onDown={onDown} />
+      <Hand x={274} y={handY} onDown={onDown} />
     </g>
   );
 }
@@ -236,12 +262,36 @@ function Tackle({ rope, onDown }: { rope: number; onDown: (event: PointerEvent) 
   const handY = 118 + rope * SCALE;
   return (
     <g>
-      <rect x={170} y={262} width={220} height={32} rx={8} className="fill-none stroke-line" strokeDasharray="4 5" />
-      <rect x={160} y={56} width={250} height={32} rx={8} className="fill-elevated stroke-ink" strokeWidth={2} />
+      <rect
+        x={170}
+        y={262}
+        width={220}
+        height={32}
+        rx={8}
+        className="fill-none stroke-line"
+        strokeDasharray="4 5"
+      />
+      <rect
+        x={160}
+        y={56}
+        width={250}
+        height={32}
+        rx={8}
+        className="fill-elevated stroke-ink"
+        strokeWidth={2}
+      />
       {[190, 240, 290, 340].map((x) => (
         <line key={x} x1={x} y1={88} x2={x} y2={blockY} className="stroke-ink" strokeWidth={2} />
       ))}
-      <rect x={170} y={blockY} width={220} height={32} rx={8} className="fill-bg stroke-ink" strokeWidth={2} />
+      <rect
+        x={170}
+        y={blockY}
+        width={220}
+        height={32}
+        rx={8}
+        className="fill-bg stroke-ink"
+        strokeWidth={2}
+      />
       <line x1={410} y1={72} x2={520} y2={72} className="stroke-ink" strokeWidth={2} />
       <line x1={520} y1={72} x2={520} y2={handY} className="stroke-ink" strokeWidth={2} />
       <LoadBox x={280} y={blockY + 44} />

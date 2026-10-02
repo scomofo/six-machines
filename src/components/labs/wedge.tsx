@@ -15,9 +15,12 @@ export function WedgeLab({ passed, onPass }: LabProps) {
   const [error, setError] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => () => {
-    if (timer.current != null) clearTimeout(timer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (timer.current != null) clearTimeout(timer.current);
+    },
+    [],
+  );
 
   const ma = LENGTH / thickness;
   const drive = RESIST / ma;
@@ -70,16 +73,24 @@ export function WedgeLab({ passed, onPass }: LabProps) {
             className="fill-bg stroke-ink"
             strokeWidth={2}
           />
-          <rect x={logX} y={midY + gap} width={360} height={72} rx={14} className="fill-bg stroke-ink" strokeWidth={2} />
+          <rect
+            x={logX}
+            y={midY + gap}
+            width={360}
+            height={72}
+            rx={14}
+            className="fill-bg stroke-ink"
+            strokeWidth={2}
+          />
         </g>
-        <g key={shakes} className={shakes > 0 ? "bind-shake" : undefined}>
+        <g key={`shake-${shakes}`} className={shakes > 0 ? "bind-shake" : undefined}>
           <polygon
             points={`${backX},${midY - thickPx / 2} ${backX},${midY + thickPx / 2} ${tipX},${midY}`}
             className="fill-accent"
           />
         </g>
         <g
-          key={swings}
+          key={`swing-${swings}`}
           className={swings > 0 ? "mallet-swing" : undefined}
           style={{ transformOrigin: "92px 150px", transformBox: "view-box" }}
         >
@@ -123,7 +134,8 @@ export function WedgeLab({ passed, onPass }: LabProps) {
         done={passed}
         secondary={pen > 0 ? { label: "Reset the log", onClick: () => setPen(0) } : undefined}
       >
-        The log resists with 200 N across the split. Each blow you can deliver is 50 N. Thin the wedge until it bites, then drive it home.
+        The log resists with 200 N across the split. Each blow you can deliver is 50 N. Thin the
+        wedge until it bites, then drive it home.
       </Job>
     </div>
   );

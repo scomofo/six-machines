@@ -5,10 +5,10 @@ import { clamp, n1 } from "@/lib/format";
 import { useMotion } from "@/lib/motion";
 import { clientToSvg } from "@/lib/svg";
 
-const LENGTH = 4;
+const HEIGHT = 1.5;
 const WEIGHT = 100;
 const BUDGET = 40;
-const SCALE = 105;
+const SCALE = 75;
 const ORIGIN = { x: 64, y: 348 };
 
 export function InclineLab({ passed, onPass }: LabProps) {
@@ -19,22 +19,22 @@ export function InclineLab({ passed, onPass }: LabProps) {
   const onPassRef = useRef(onPass);
   onPassRef.current = onPass;
   const play = useMotion();
-  const [height, setHeight] = useState(2.2);
+  const [length, setLength] = useState(2.5);
   const [t, setT] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
-  const push = (WEIGHT * height) / LENGTH;
-  const ma = LENGTH / height;
+  const push = (WEIGHT * HEIGHT) / length;
+  const ma = length / HEIGHT;
   const can = push <= BUDGET + 0.05;
   canRef.current = can;
 
   const geom = useMemo(() => {
-    const ang = Math.asin(clamp(height / LENGTH, 0, 0.98));
-    const run = Math.cos(ang) * LENGTH;
-    const end = { x: ORIGIN.x + run * SCALE, y: ORIGIN.y - height * SCALE };
+    const ang = Math.asin(clamp(HEIGHT / length, 0, 0.98));
+    const run = Math.cos(ang) * length;
+    const end = { x: ORIGIN.x + run * SCALE, y: ORIGIN.y - HEIGHT * SCALE };
     const dir = (Math.atan2(end.y - ORIGIN.y, end.x - ORIGIN.x) * 180) / Math.PI;
     return { end, dir, deg: (ang * 180) / Math.PI };
-  }, [height]);
+  }, [length]);
 
   const cx = ORIGIN.x + (geom.end.x - ORIGIN.x) * t;
   const cy = ORIGIN.y + (geom.end.y - ORIGIN.y) * t;
@@ -42,7 +42,9 @@ export function InclineLab({ passed, onPass }: LabProps) {
   function applyT(next: number, allowPass: boolean) {
     const value = clamp(next, 0, 1);
     if (value > tRef.current + 0.004 && !canRef.current) {
-      setError(`The ramp still asks for ${n1(push)} N. Lower it until the push is ${BUDGET} N or less.`);
+      setError(
+        `The ramp still asks for ${n1(push)} N. Lengthen it until the push is ${BUDGET} N or less.`,
+      );
       return;
     }
     setError(null);
@@ -97,8 +99,11 @@ export function InclineLab({ passed, onPass }: LabProps) {
     );
   }
 
-  const coach = `The push is ${n1(push)} N. Drop the height until it falls to ${BUDGET} N or below, then roll the crate up.`;
-  const readyHint = t >= 0.98 ? `Up. The crate traveled ${n1(LENGTH)} m to gain ${n1(height)} m.` : "The push is light enough. Roll the crate to the top.";
+  const coach = `The push is ${n1(push)} N. Lengthen the ramp until it falls to ${BUDGET} N or below, then roll the crate up.`;
+  const readyHint =
+    t >= 0.98
+      ? `Up. The crate traveled ${n1(length)} m to gain ${n1(HEIGHT)} m.`
+      : "The push is light enough. Roll the crate to the top.";
   const hint = error ?? (can ? readyHint : coach);
 
   return (
@@ -139,11 +144,31 @@ export function InclineLab({ passed, onPass }: LabProps) {
           strokeWidth={1.5}
         />
         <text x={geom.end.x + 80} y={(geom.end.y + 348) / 2} fontSize={14} className="fill-muted">
-          {n1(height)} m
+          {n1(HEIGHT)} m
         </text>
-        <g transform={`translate(${cx} ${cy}) rotate(${geom.dir})`} onPointerDown={onDown} className="cursor-grab">
-          <rect x={-30} y={-40} width={60} height={38} rx={6} className="fill-bg stroke-ink" strokeWidth={2} />
-          <text x={0} y={-21} textAnchor="middle" dominantBaseline="middle" fontSize={14} className="fill-ink" pointerEvents="none">
+        <g
+          transform={`translate(${cx} ${cy}) rotate(${geom.dir})`}
+          onPointerDown={onDown}
+          className="cursor-grab"
+        >
+          <rect
+            x={-30}
+            y={-40}
+            width={60}
+            height={38}
+            rx={6}
+            className="fill-bg stroke-ink"
+            strokeWidth={2}
+          />
+          <text
+            x={0}
+            y={-21}
+            textAnchor="middle"
+            dominantBaseline="middle"
+            fontSize={14}
+            className="fill-ink"
+            pointerEvents="none"
+          >
             100 N
           </text>
           <rect x={-40} y={-52} width={80} height={58} fill="transparent" />
@@ -151,8 +176,8 @@ export function InclineLab({ passed, onPass }: LabProps) {
       </Stage>
       <Readouts
         items={[
-          { label: "Height", value: `${n1(height)} m` },
-          { label: "Ramp", value: `${n1(LENGTH)} m` },
+          { label: "Height", value: `${n1(HEIGHT)} m` },
+          { label: "Ramp", value: `${n1(length)} m` },
           { label: "Advantage", value: `${n1(ma)}×`, hot: can },
           { label: "Ideal push", value: `${n1(push)} N`, hot: can },
         ]}
@@ -166,19 +191,31 @@ export function InclineLab({ passed, onPass }: LabProps) {
         caption={`Hairline is your ${BUDGET} N push. The bar has to stay at or left of it.`}
       />
       <RangeField
-        label="Height of the rise"
-        min={0.8}
-        max={2.6}
+        label="Ramp length (fixed 1.5 m rise)"
+        min={2}
+        max={6}
         step={0.05}
-        value={height}
-        display={`${n1(height)} m`}
+        value={length}
+        display={`${n1(length)} m`}
         onChange={(value) => {
-          setHeight(value);
+          play.cancel();
+          dragging.current = false;
+          tRef.current = 0;
+          setT(0);
+          setLength(value);
           setError(null);
         }}
       />
-      <Job hint={hint} tone={error ? "bad" : can ? (passed ? "done" : "ready") : "idle"} action="Roll up" onAction={roll} done={passed}>
-        Raise a 100 N crate. Keep the push along the ramp at 40 N or less, then roll it onto the platform. The ramp is 4 m long.
+      <Job
+        hint={hint}
+        tone={error ? "bad" : can ? (passed ? "done" : "ready") : "idle"}
+        action="Roll up"
+        onAction={roll}
+        done={passed}
+      >
+        Raise a 100 N crate through the same 1.5 m height. Keep the push along the ramp at 40 N or
+        less, then roll it onto the platform. The destination stays 1.5 m high; changing ramp length
+        starts a fresh trial.
       </Job>
     </div>
   );
