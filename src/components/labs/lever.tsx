@@ -1,3 +1,4 @@
+import { LoadBlock } from "@/components/apparatus";
 import { useRef, useState, type PointerEvent } from "react";
 import { CompareBar, Job, RangeField, Readouts, Segmented, Stage } from "@/components/chrome";
 import type { LabProps } from "@/lib/course";
@@ -47,6 +48,7 @@ export function LeverLab({ passed, onPass }: LabProps) {
   const youPt = rot(youX, BEAM_Y, pivot.x, pivot.y, angle);
 
   function resetPose() {
+    play.cancel();
     setAngle(0);
     setError(null);
   }
@@ -103,7 +105,9 @@ export function LeverLab({ passed, onPass }: LabProps) {
     klass === "3"
       ? `Reach is ${n1(gain)}×. Move your hand toward the fulcrum until the load travels at least twice as far.`
       : `Ideal effort is ${n1(effort)} N. You can give ${BUDGET} N. ${
-          klass === "1" ? "Slide the fulcrum toward the crate." : "Slide the crate toward the wheel."
+          klass === "1"
+            ? "Slide the fulcrum toward the crate."
+            : "Slide the crate toward the wheel."
         }`;
   const readyHint =
     klass === "3"
@@ -127,8 +131,10 @@ export function LeverLab({ passed, onPass }: LabProps) {
       />
       <p className="text-sm text-pretty text-muted">
         {klass === "1" && "Fulcrum between the load and you. A crowbar or a seesaw."}
-        {klass === "2" && "Load between the fulcrum and you. A wheelbarrow. The effort arm is the whole beam."}
-        {klass === "3" && "You between the fulcrum and the load. Tweezers, a fishing rod. You spend force to buy reach."}
+        {klass === "2" &&
+          "Load between the fulcrum and you. A wheelbarrow. The effort arm is the whole beam."}
+        {klass === "3" &&
+          "You between the fulcrum and the load. Tweezers, a fishing rod. You spend force to buy reach."}
       </p>
       <Stage
         label="Lever beam with a movable fulcrum, load, and effort"
@@ -139,6 +145,14 @@ export function LeverLab({ passed, onPass }: LabProps) {
         onPointerCancel={onUp}
       >
         <line
+          x1={72}
+          y1={BEAM_Y + 52}
+          x2={660}
+          y2={BEAM_Y + 52}
+          className="stroke-line"
+          strokeWidth={1}
+        />
+        <line
           x1={left.x}
           y1={left.y}
           x2={right.x}
@@ -146,6 +160,16 @@ export function LeverLab({ passed, onPass }: LabProps) {
           className="stroke-ink"
           strokeWidth={8}
           strokeLinecap="round"
+        />
+        <line
+          x1={left.x}
+          y1={left.y - 2}
+          x2={right.x}
+          y2={right.y - 2}
+          className="stroke-metal"
+          strokeWidth={2}
+          strokeLinecap="round"
+          pointerEvents="none"
         />
         {klass === "1" ? (
           <g onPointerDown={onDown("1")} className="cursor-grab">
@@ -166,7 +190,13 @@ export function LeverLab({ passed, onPass }: LabProps) {
           </g>
         ) : (
           <g>
-            <circle cx={pivot.x} cy={BEAM_Y + 18} r={16} className="fill-elevated stroke-ink" strokeWidth={3} />
+            <circle
+              cx={pivot.x}
+              cy={BEAM_Y + 18}
+              r={16}
+              className="fill-elevated stroke-ink"
+              strokeWidth={3}
+            />
             <circle cx={pivot.x} cy={BEAM_Y + 18} r={3} className="fill-ink" />
           </g>
         )}
@@ -175,30 +205,16 @@ export function LeverLab({ passed, onPass }: LabProps) {
           onPointerDown={klass === "2" ? onDown("2") : undefined}
           className={klass === "2" ? "cursor-grab" : undefined}
         >
-          <rect
-            x={-40}
-            y={-52}
-            width={80}
-            height={46}
-            rx={8}
-            className={klass === "2" ? "fill-bg stroke-accent" : "fill-bg stroke-ink"}
-            strokeWidth={2}
-          />
-          <text
-            x={0}
-            y={-29}
-            textAnchor="middle"
-            dominantBaseline="middle"
-            fontSize={15}
-            className="fill-ink"
-            pointerEvents="none"
-          >
-            120 N
-          </text>
-          {klass === "2" ? <rect x={-48} y={-64} width={96} height={70} fill="transparent" /> : null}
+          <LoadBlock x={-40} y={-52} width={80} height={46} label="120 N" />
+          {klass === "2" ? (
+            <rect x={-48} y={-64} width={96} height={70} fill="transparent" />
+          ) : null}
         </g>
-        <g onPointerDown={klass === "3" ? onDown("3") : undefined} className={klass === "3" ? "cursor-grab" : undefined}>
-          <circle cx={youPt.x} cy={youPt.y} r={20} className="fill-accent" />
+        <g
+          onPointerDown={klass === "3" ? onDown("3") : undefined}
+          className={klass === "3" ? "cursor-grab" : undefined}
+        >
+          <circle cx={youPt.x} cy={youPt.y} r={20} className="control-knob fill-accent" />
           <text
             x={youPt.x}
             y={youPt.y}
@@ -293,9 +309,12 @@ export function LeverLab({ passed, onPass }: LabProps) {
         onAction={lift}
         done={passed}
       >
-        {klass === "1" && "The crate is 120 N. You can push with 40 N. Place the fulcrum, then lift."}
-        {klass === "2" && "Same crate, wheelbarrow arrangement. Move the load toward the wheel until 40 N will lift it."}
-        {klass === "3" && "Place your hand so the load moves at least twice as far as your hand, then move it."}
+        {klass === "1" &&
+          "The crate is 120 N. You can push with 40 N. Place the fulcrum, then lift."}
+        {klass === "2" &&
+          "Same crate, wheelbarrow arrangement. Move the load toward the wheel until 40 N will lift it."}
+        {klass === "3" &&
+          "Place your hand so the load moves at least twice as far as your hand, then move it."}
       </Job>
     </div>
   );

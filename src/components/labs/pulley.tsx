@@ -1,3 +1,4 @@
+import { LoadBlock } from "@/components/apparatus";
 import { useRef, useState, type PointerEvent } from "react";
 import { CompareBar, Job, Readouts, Segmented, Stage } from "@/components/chrome";
 import type { LabProps } from "@/lib/course";
@@ -47,6 +48,8 @@ export function PulleyLab({ passed, onPass }: LabProps) {
   }
 
   function choose(next: System) {
+    play.cancel();
+    lastY.current = null;
     setSystem(next);
     systemRef.current = next;
     ropeRef.current = 0;
@@ -57,6 +60,7 @@ export function PulleyLab({ passed, onPass }: LabProps) {
   function onDown(event: PointerEvent) {
     const svg = svgRef.current;
     if (!svg) return;
+    play.cancel();
     svg.setPointerCapture(event.pointerId);
     const p = clientToSvg(svg, event.clientX, event.clientY);
     lastY.current = p.y;
@@ -97,6 +101,7 @@ export function PulleyLab({ passed, onPass }: LabProps) {
   }
 
   function slack() {
+    play.cancel();
     ropeRef.current = 0;
     setRope(0);
     setError(null);
@@ -180,35 +185,13 @@ export function PulleyLab({ passed, onPass }: LabProps) {
 }
 
 function LoadBox({ x, y }: { x: number; y: number }) {
-  return (
-    <g pointerEvents="none">
-      <rect
-        x={x - 44}
-        y={y}
-        width={88}
-        height={52}
-        rx={8}
-        className="fill-bg stroke-ink"
-        strokeWidth={2}
-      />
-      <text
-        x={x}
-        y={y + 26}
-        textAnchor="middle"
-        dominantBaseline="middle"
-        fontSize={15}
-        className="fill-ink"
-      >
-        200 N
-      </text>
-    </g>
-  );
+  return <LoadBlock x={x - 44} y={y} width={88} height={52} label="200 N" metal />;
 }
 
 function Hand({ x, y, onDown }: { x: number; y: number; onDown: (event: PointerEvent) => void }) {
   return (
     <g onPointerDown={onDown} className="cursor-grab">
-      <circle cx={x} cy={y} r={22} className="fill-accent" />
+      <circle cx={x} cy={y} r={22} className="control-knob fill-accent" />
       <text
         x={x}
         y={y}
@@ -231,7 +214,7 @@ function Fixed({ rope, onDown }: { rope: number; onDown: (event: PointerEvent) =
   return (
     <g>
       <line x1={214} y1={286} x2={258} y2={286} className="stroke-line" strokeDasharray="4 4" />
-      <circle cx={300} cy={78} r={30} className="fill-elevated stroke-ink" strokeWidth={3} />
+      <circle cx={300} cy={78} r={30} className="machine-metal" />
       <circle cx={300} cy={78} r={4} className="fill-ink" />
       <line x1={270} y1={78} x2={270} y2={loadY} className="stroke-ink" strokeWidth={2} />
       <line x1={330} y1={78} x2={330} y2={handY} className="stroke-ink" strokeWidth={2} />
@@ -248,7 +231,7 @@ function Movable({ rope, onDown }: { rope: number; onDown: (event: PointerEvent)
     <g>
       <line x1={196} y1={292} x2={250} y2={292} className="stroke-line" strokeDasharray="4 4" />
       <line x1={218} y1={40} x2={218} y2={pulleyY} className="stroke-ink" strokeWidth={2} />
-      <circle cx={246} cy={pulleyY} r={28} className="fill-elevated stroke-ink" strokeWidth={3} />
+      <circle cx={246} cy={pulleyY} r={28} className="machine-metal" />
       <circle cx={246} cy={pulleyY} r={4} className="fill-ink" />
       <line x1={274} y1={pulleyY} x2={274} y2={handY} className="stroke-ink" strokeWidth={2} />
       <LoadBox x={246} y={pulleyY + 30} />
@@ -289,7 +272,7 @@ function Tackle({ rope, onDown }: { rope: number; onDown: (event: PointerEvent) 
         width={220}
         height={32}
         rx={8}
-        className="fill-bg stroke-ink"
+        className="machine-metal"
         strokeWidth={2}
       />
       <line x1={410} y1={72} x2={520} y2={72} className="stroke-ink" strokeWidth={2} />
