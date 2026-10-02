@@ -1,3 +1,4 @@
+import { LoadBlock } from "@/components/apparatus";
 import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { CompareBar, Job, RangeField, Readouts, Stage } from "@/components/chrome";
 import type { LabProps } from "@/lib/course";
@@ -64,6 +65,7 @@ export function InclineLab({ passed, onPass }: LabProps) {
   }
 
   function onDown(event: PointerEvent) {
+    play.cancel();
     dragging.current = true;
     svgRef.current?.setPointerCapture(event.pointerId);
     const next = project(event);
@@ -151,26 +153,7 @@ export function InclineLab({ passed, onPass }: LabProps) {
           onPointerDown={onDown}
           className="cursor-grab"
         >
-          <rect
-            x={-30}
-            y={-40}
-            width={60}
-            height={38}
-            rx={6}
-            className="fill-bg stroke-ink"
-            strokeWidth={2}
-          />
-          <text
-            x={0}
-            y={-21}
-            textAnchor="middle"
-            dominantBaseline="middle"
-            fontSize={14}
-            className="fill-ink"
-            pointerEvents="none"
-          >
-            100 N
-          </text>
+          <LoadBlock x={-30} y={-40} width={60} height={38} label="100 N" />
           <rect x={-40} y={-52} width={80} height={58} fill="transparent" />
         </g>
       </Stage>

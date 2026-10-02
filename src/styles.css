@@ -17,6 +17,9 @@
   --color-accent-fg: #f6f4ef;
   --color-ok: #2a6248;
   --color-warn: #8a4b32;
+  --color-timber: #cfb695;
+  --color-timber-grain: #886e52;
+  --color-metal: #aeb8bc;
   --font-display: "Newsreader", "Iowan Old Style", Palatino, Georgia, serif;
   --font-sans: "Outfit", "Avenir Next", "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -80,6 +83,56 @@
 .stage-svg {
   font-family: var(--font-sans);
 }
+.machine-stage {
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-ink) 5%, transparent);
+}
+.machine-wood {
+  fill: var(--machine-wood);
+  stroke: var(--color-timber-grain);
+  stroke-width: 1.5;
+}
+.machine-metal {
+  fill: var(--machine-metal);
+  stroke: var(--color-muted);
+  stroke-width: 1.5;
+}
+.material-edge {
+  fill: none;
+  stroke: var(--color-muted);
+  stroke-width: 2;
+  opacity: 0.45;
+}
+.material-highlight {
+  fill: none;
+  stroke: var(--color-elevated);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+.dial-marks {
+  stroke: var(--color-subtle);
+}
+.control-knob {
+  stroke: var(--color-elevated);
+  stroke-width: 2;
+}
+.stage-svg .cursor-grab {
+  transition: filter 160ms ease;
+}
+.stage-svg .cursor-grab:hover {
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--color-accent) 35%, transparent));
+}
+.stage-svg .cursor-grab:active {
+  cursor: grabbing;
+}
+.wedge-pose {
+  transform-box: view-box;
+  transition: transform 180ms ease-out;
+}
+.log-pose {
+  transform-box: view-box;
+  transition: transform 180ms ease-out;
+}
 
 .mallet-swing {
   transform-box: view-box;
@@ -90,15 +143,27 @@
   animation: bind 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 @keyframes mallet {
-  0% { transform: rotate(0deg); }
-  45% { transform: rotate(-24deg); }
-  100% { transform: rotate(0deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  45% {
+    transform: rotate(-24deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
 }
 @keyframes bind {
   0%,
-  100% { transform: translateX(0); }
-  40% { transform: translateX(-10px); }
-  70% { transform: translateX(6px); }
+  100% {
+    transform: translateX(0);
+  }
+  40% {
+    transform: translateX(-10px);
+  }
+  70% {
+    transform: translateX(6px);
+  }
 }
 
 .meter-fill {
@@ -116,6 +181,11 @@
     animation: none;
   }
   .meter-fill {
+    transition: none;
+  }
+  .stage-svg .cursor-grab,
+  .wedge-pose,
+  .log-pose {
     transition: none;
   }
 }
