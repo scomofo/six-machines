@@ -1,3 +1,4 @@
+import { DialMarks, LoadBlock } from "@/components/apparatus";
 import { useRef, useState, type PointerEvent } from "react";
 import { CompareBar, Job, RangeField, Readouts, Stage } from "@/components/chrome";
 import type { LabProps } from "@/lib/course";
@@ -104,6 +105,10 @@ export function WheelLab({ passed, onPass }: LabProps) {
         onPointerUp={onUp}
         onPointerCancel={onUp}
       >
+        <DialMarks cx={CX} cy={CY} radius={wheelR + 18} />
+        <text x={430} y={42} fontSize={13} className="fill-muted">
+          Clockwise winds the rope
+        </text>
         <line x1={CX + AXLE} y1={CY} x2={600} y2={CY} className="stroke-ink" strokeWidth={2} />
         <line x1={600} y1={CY} x2={600} y2={bucketY} className="stroke-ink" strokeWidth={2} />
         <circle cx={600} cy={CY} r={10} className="fill-elevated stroke-ink" strokeWidth={2} />
@@ -116,8 +121,8 @@ export function WheelLab({ passed, onPass }: LabProps) {
               y1={CY + Math.sin(a) * (AXLE + 4)}
               x2={CX + Math.cos(a) * (wheelR - 6)}
               y2={CY + Math.sin(a) * (wheelR - 6)}
-              className="stroke-line"
-              strokeWidth={2}
+              className="stroke-metal"
+              strokeWidth={4}
             />
           );
         })}
@@ -132,7 +137,7 @@ export function WheelLab({ passed, onPass }: LabProps) {
           strokeWidth={4}
           strokeLinecap="round"
         />
-        <circle cx={hx} cy={hy} r={14} className="fill-accent" />
+        <circle cx={hx} cy={hy} r={14} className="control-knob fill-accent" />
         <circle
           cx={CX}
           cy={CY}
@@ -141,25 +146,13 @@ export function WheelLab({ passed, onPass }: LabProps) {
           className="cursor-grab"
           onPointerDown={onDown}
         />
-        <rect
-          x={560}
-          y={bucketY}
-          width={80}
-          height={52}
-          rx={8}
-          className="fill-bg stroke-ink"
+        <path
+          d={`M572 ${bucketY}Q600 ${bucketY - 32}628 ${bucketY}`}
+          fill="none"
+          className="stroke-muted"
           strokeWidth={2}
         />
-        <text
-          x={600}
-          y={bucketY + 26}
-          textAnchor="middle"
-          dominantBaseline="middle"
-          fontSize={15}
-          className="fill-ink"
-        >
-          80 N
-        </text>
+        <LoadBlock x={560} y={bucketY} width={80} height={52} label="80 N" metal />
       </Stage>
       <Readouts
         items={[
