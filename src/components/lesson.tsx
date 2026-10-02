@@ -1,3 +1,4 @@
+import { FeelModel } from "@/components/feel-model";
 import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button, RangeField } from "@/components/chrome";
@@ -112,46 +113,49 @@ export function TradeBoard({
   return (
     <div className="space-y-6">
       <p className="max-w-xl text-pretty">{spec.prompt}</p>
-      <div className="rounded-xl border border-line bg-elevated p-4">
-        <RangeField
-          label={spec.control}
-          min={spec.min}
-          max={spec.max}
-          step={spec.step}
-          value={value}
-          display={spec.format(value)}
-          onChange={(next) => {
-            setValue(next);
-            setSpan((current) => ({
-              lo: Math.min(current.lo, next),
-              hi: Math.max(current.hi, next),
-            }));
-          }}
-        />
-        <div className="mt-1 flex justify-between text-xs text-muted">
-          <span>{spec.low}</span>
-          <span>{spec.high}</span>
-        </div>
-        <div className="mt-5 space-y-4">
-          <Meter
-            label={spec.effortLabel}
-            text={`${n1(effort)} N`}
-            fraction={effort / effortMax}
-            tone="accent"
+      <div className="feel-layout">
+        <FeelModel machine={machine} value={value} />
+        <div className="feel-controls">
+          <RangeField
+            label={spec.control}
+            min={spec.min}
+            max={spec.max}
+            step={spec.step}
+            value={value}
+            display={spec.format(value)}
+            onChange={(next) => {
+              setValue(next);
+              setSpan((current) => ({
+                lo: Math.min(current.lo, next),
+                hi: Math.max(current.hi, next),
+              }));
+            }}
           />
-          <Meter
-            label={spec.distanceLabel}
-            text={`${n1(distanceShown)} ${distanceUnit}`}
-            fraction={distance / distanceMax}
-            tone="ink"
-          />
+          <div className="mt-1 flex justify-between text-xs text-muted">
+            <span>{spec.low}</span>
+            <span>{spec.high}</span>
+          </div>
+          <div className="mt-5 space-y-4">
+            <Meter
+              label={spec.effortLabel}
+              text={`${n1(effort)} N`}
+              fraction={effort / effortMax}
+              tone="accent"
+            />
+            <Meter
+              label={spec.distanceLabel}
+              text={`${n1(distanceShown)} ${distanceUnit}`}
+              fraction={distance / distanceMax}
+              tone="ink"
+            />
+          </div>
+          <dl className="mt-5 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-line bg-line">
+            <Readout label={spec.effortLabel} value={`${n1(effort)} N`} />
+            <Readout label={spec.distanceLabel} value={`${n1(distanceShown)} ${distanceUnit}`} />
+            <Readout label="Work" value={`${n1(feelWork(spec, value))} J`} hot />
+          </dl>
         </div>
-        <dl className="mt-5 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-line bg-line">
-          <Readout label={spec.effortLabel} value={`${n1(effort)} N`} />
-          <Readout label={spec.distanceLabel} value={`${n1(distanceShown)} ${distanceUnit}`} />
-          <Readout label="Work" value={`${n1(feelWork(spec, value))} J`} hot />
-        </dl>
-        <p className="mt-3 text-sm text-pretty text-muted">
+        <p className="feel-footnote">
           For a constant force along the motion, work (joules, J) = force (newtons, N) × distance
           (metres, m). These comparisons keep the output task fixed and assume slow motion with no
           friction or deformation losses.
@@ -189,7 +193,7 @@ function Meter({
         <div
           className={cn(
             "meter-fill h-full rounded-full",
-            tone === "accent" ? "bg-accent" : "bg-ink",
+            tone === "accent" ? "bg-effort" : "bg-accent",
           )}
           style={{ width }}
         />
@@ -204,7 +208,7 @@ function Readout({ label, value, hot }: { label: string; value: string; hot?: bo
       <dt className="text-xs font-medium text-muted">{label}</dt>
       <dd
         className={cn(
-          "mt-1 font-mono text-base tabular-nums sm:text-lg",
+          "mt-1 font-mono text-sm tabular-nums whitespace-nowrap",
           hot ? "text-accent" : "text-ink",
         )}
       >
