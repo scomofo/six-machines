@@ -1,4 +1,4 @@
-import { LoadBlock } from "@/components/apparatus";
+import { Bolt, ForceArrow, LoadBlock, WorkSurface } from "@/components/apparatus";
 import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { CompareBar, Job, RangeField, Readouts, Stage } from "@/components/chrome";
 import type { LabProps } from "@/lib/course";
@@ -109,7 +109,7 @@ export function InclineLab({ passed, onPass }: LabProps) {
   const hint = error ?? (can ? readyHint : coach);
 
   return (
-    <div className="space-y-6">
+    <div className="bench-layout">
       <Stage
         label="Ramp with a crate you can roll to the top"
         viewBox="0 0 720 400"
@@ -118,36 +118,65 @@ export function InclineLab({ passed, onPass }: LabProps) {
         onPointerUp={onUp}
         onPointerCancel={onUp}
       >
-        <line x1={40} y1={348} x2={690} y2={348} className="stroke-line" strokeWidth={2} />
-        <line
-          x1={ORIGIN.x}
-          y1={ORIGIN.y}
-          x2={geom.end.x}
-          y2={geom.end.y}
-          className="stroke-ink"
-          strokeWidth={8}
-          strokeLinecap="round"
-        />
-        <line
-          x1={geom.end.x}
-          y1={geom.end.y}
-          x2={geom.end.x + 78}
-          y2={geom.end.y}
-          className="stroke-ink"
-          strokeWidth={8}
-          strokeLinecap="round"
-        />
-        <line
-          x1={geom.end.x + 70}
-          y1={geom.end.y}
-          x2={geom.end.x + 70}
-          y2={348}
-          className="stroke-muted"
-          strokeWidth={1.5}
-        />
-        <text x={geom.end.x + 80} y={(geom.end.y + 348) / 2} fontSize={14} className="fill-muted">
-          {n1(HEIGHT)} m
+        <WorkSurface y={348} x={40} width={650} />
+        <text x="80" y="65" className="fill-muted" fontSize="13">
+          Same destination. A gentler route.
         </text>
+        <path
+          d={`M${ORIGIN.x} ${ORIGIN.y}L${geom.end.x} ${geom.end.y}V348Z`}
+          className="fill-surface"
+          opacity="0.65"
+        />
+        <path
+          d={`M${geom.end.x} ${geom.end.y + 10}V348 M${geom.end.x + 64} ${geom.end.y + 10}V348 M${ORIGIN.x + 55} 348L${geom.end.x} ${geom.end.y + 14}`}
+          className="stroke-metal"
+          fill="none"
+          strokeWidth="8"
+        />
+        <path
+          d={`M${ORIGIN.x} ${ORIGIN.y}L${geom.end.x} ${geom.end.y}H${geom.end.x + 78}V${geom.end.y + 12}H${geom.end.x + 3}L${ORIGIN.x + 6} ${ORIGIN.y + 6}Z`}
+          className="machine-wood"
+        />
+        <path
+          d={`M${ORIGIN.x} ${ORIGIN.y}L${geom.end.x} ${geom.end.y}H${geom.end.x + 78}`}
+          fill="none"
+          className="stroke-ink"
+          strokeWidth="3"
+        />
+        <Bolt x={geom.end.x} y={geom.end.y + 6} r={3} />
+        <path
+          d={`M${geom.end.x + 96} ${geom.end.y}h12 M${geom.end.x + 102} ${geom.end.y}V348 M${geom.end.x + 96} 348h12`}
+          className="stroke-accent"
+          fill="none"
+        />
+        <text x={geom.end.x + 115} y={(geom.end.y + 348) / 2} fontSize="13" className="fill-accent">
+          {n1(HEIGHT)} m rise
+        </text>
+        <g
+          transform={`translate(${ORIGIN.x} ${ORIGIN.y}) rotate(${geom.dir})`}
+          pointerEvents="none"
+        >
+          <path
+            d={`M0 -80H${length * SCALE} M0 -85v10 M${length * SCALE} -85v10`}
+            className="stroke-muted"
+            fill="none"
+          />
+          <text
+            x={(length * SCALE) / 2}
+            y="-90"
+            textAnchor="middle"
+            className="fill-muted"
+            fontSize="13"
+          >
+            Ramp · {n1(length)} m
+          </text>
+        </g>
+        <ForceArrow
+          x={cx + 45}
+          y={cy - 60}
+          dx={Math.round(((geom.end.x - ORIGIN.x) / length / SCALE) * 55 * 1000) / 1000}
+          dy={Math.round((-HEIGHT / length) * 55 * 1000) / 1000}
+        />
         <g
           transform={`translate(${cx} ${cy}) rotate(${geom.dir})`}
           onPointerDown={onDown}
@@ -165,41 +194,43 @@ export function InclineLab({ passed, onPass }: LabProps) {
           { label: "Ideal push", value: `${n1(push)} N`, hot: can },
         ]}
       />
-      <CompareBar
-        value={push}
-        mark={BUDGET}
-        valueLabel="Push along the ramp"
-        valueText={`${n1(push)} N`}
-        mode="under"
-        caption={`Hairline is your ${BUDGET} N push. The bar has to stay at or left of it.`}
-      />
-      <RangeField
-        label="Ramp length (fixed 1.5 m rise)"
-        min={2}
-        max={6}
-        step={0.05}
-        value={length}
-        display={`${n1(length)} m`}
-        onChange={(value) => {
-          play.cancel();
-          dragging.current = false;
-          tRef.current = 0;
-          setT(0);
-          setLength(value);
-          setError(null);
-        }}
-      />
-      <Job
-        hint={hint}
-        tone={error ? "bad" : can ? (passed ? "done" : "ready") : "idle"}
-        action="Roll up"
-        onAction={roll}
-        done={passed}
-      >
-        Raise a 100 N crate through the same 1.5 m height. Keep the push along the ramp at 40 N or
-        less, then roll it onto the platform. The destination stays 1.5 m high; changing ramp length
-        starts a fresh trial.
-      </Job>
+      <div className="bench-controls">
+        <CompareBar
+          value={push}
+          mark={BUDGET}
+          valueLabel="Push along the ramp"
+          valueText={`${n1(push)} N`}
+          mode="under"
+          caption={`Hairline is your ${BUDGET} N push. The bar has to stay at or left of it.`}
+        />
+        <RangeField
+          label="Ramp length (fixed 1.5 m rise)"
+          min={2}
+          max={6}
+          step={0.05}
+          value={length}
+          display={`${n1(length)} m`}
+          onChange={(value) => {
+            play.cancel();
+            dragging.current = false;
+            tRef.current = 0;
+            setT(0);
+            setLength(value);
+            setError(null);
+          }}
+        />
+        <Job
+          hint={hint}
+          tone={error ? "bad" : can ? (passed ? "done" : "ready") : "idle"}
+          action="Roll up"
+          onAction={roll}
+          done={passed}
+        >
+          Raise a 100 N crate through the same 1.5 m height. Keep the push along the ramp at 40 N or
+          less, then roll it onto the platform. The destination stays 1.5 m high; changing ramp
+          length starts a fresh trial.
+        </Job>
+      </div>
     </div>
   );
 }
