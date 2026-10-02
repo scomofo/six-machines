@@ -35,11 +35,18 @@ export function animateValue(
 export function useMotion() {
   const cancelRef = useRef<() => void>(() => {});
   useEffect(() => () => cancelRef.current(), []);
-  return useCallback(
-    (from: number, to: number, ms: number, onUpdate: (value: number) => void, onDone?: () => void) => {
+  const play = useCallback(
+    (
+      from: number,
+      to: number,
+      ms: number,
+      onUpdate: (value: number) => void,
+      onDone?: () => void,
+    ) => {
       cancelRef.current();
       cancelRef.current = animateValue(from, to, ms, onUpdate, onDone);
     },
     [],
   );
+  return Object.assign(play, { cancel: () => cancelRef.current() });
 }

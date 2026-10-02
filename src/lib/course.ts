@@ -1,4 +1,4 @@
-import { n1 } from "@/lib/format";
+import { n1 } from "./format.ts";
 
 export const MACHINE_IDS = ["lever", "wheel", "pulley", "incline", "wedge", "screw"] as const;
 
@@ -9,9 +9,24 @@ export const BEAT_IDS = ["feel", "predict", "bench"] as const;
 export type BeatId = (typeof BEAT_IDS)[number];
 
 export const BEATS: { id: BeatId; index: string; name: string; line: string }[] = [
-  { id: "feel", index: "01", name: "Feel", line: "Drag both ends. Watch the push trade places with distance." },
-  { id: "predict", index: "02", name: "Predict", line: "Commit to a number, then lock it. The formula above is fair game." },
-  { id: "bench", index: "03", name: "Bench", line: "Same bargain, with your hands on the machine." },
+  {
+    id: "feel",
+    index: "01",
+    name: "Feel",
+    line: "Drag both ends. Watch the push trade places with distance.",
+  },
+  {
+    id: "predict",
+    index: "02",
+    name: "Predict",
+    line: "Commit to a number, then lock it. The formula above is fair game.",
+  },
+  {
+    id: "bench",
+    index: "03",
+    name: "Bench",
+    line: "Same bargain, with your hands on the machine.",
+  },
 ];
 
 export type LabProps = {
@@ -110,7 +125,8 @@ const joules = (effort: number, distance: number) => effort * distance;
 
 export const FEEL: Record<MachineId, FeelSpec> = {
   lever: {
-    prompt: "The crate rises 0.2 m. Slide the fulcrum. A shorter load arm lightens the push and lengthens the path of your hand.",
+    prompt:
+      "The crate rises 0.2 m. Slide the fulcrum. A shorter load arm lightens the push and lengthens the path of your hand.",
     control: "Fulcrum, from the load",
     min: 0.4,
     max: 1.6,
@@ -125,7 +141,8 @@ export const FEEL: Record<MachineId, FeelSpec> = {
     distance: (fulcrum) => 0.2 * ((2 - fulcrum) / fulcrum),
   },
   wheel: {
-    prompt: "The rope climbs 0.3 m. Widen the wheel. The pull falls. Your hand walks a longer circle.",
+    prompt:
+      "The rope climbs 0.3 m. Widen the wheel. The pull falls. Your hand walks a longer circle.",
     control: "Wheel, in axle radii",
     min: 2,
     max: 8,
@@ -140,7 +157,8 @@ export const FEEL: Record<MachineId, FeelSpec> = {
     distance: (ratio) => 0.3 * ratio,
   },
   pulley: {
-    prompt: "The load rises 0.4 m. Add strands. Each strand takes a share of the weight and asks for more rope.",
+    prompt:
+      "The load rises 0.4 m. Add strands. Each strand takes a share of the weight and asks for more rope.",
     control: "Strands on the load",
     min: 1,
     max: 6,
@@ -170,7 +188,8 @@ export const FEEL: Record<MachineId, FeelSpec> = {
     distance: (length) => length,
   },
   wedge: {
-    prompt: "Open a 4 cm gap. Thin the wedge and the blow lightens, but you drive it deeper to open the same split.",
+    prompt:
+      "Open a 2 cm gap with a 12 cm-long wedge. Every allowed thickness can achieve this gap. Thin the wedge: the steady push falls, but insertion distance grows.",
     control: "Thickness",
     min: 2,
     max: 8,
@@ -179,14 +198,15 @@ export const FEEL: Record<MachineId, FeelSpec> = {
     format: (value) => `${n1(value)} cm`,
     low: "Thin",
     high: "Thick",
-    effortLabel: "Blow",
+    effortLabel: "Push",
     distanceLabel: "Depth",
     distanceInCm: true,
     effort: (thickness) => (200 * thickness) / 12,
-    distance: (thickness) => (12 * 0.04) / thickness,
+    distance: (thickness) => (12 * 0.02) / thickness,
   },
   screw: {
-    prompt: "Drive 12 mm into the wood. A finer pitch takes more turns of a 50 mm handle, and less force on each one.",
+    prompt:
+      "Drive 12 mm into the wood. A finer pitch takes more turns of a 50 mm handle, and less force on each one.",
     control: "Pitch",
     min: 2,
     max: 12,
@@ -222,7 +242,8 @@ export type PredictSpec = {
 
 export const PREDICT: Record<MachineId, PredictSpec> = {
   lever: {
-    prompt: "Class 1. The crate is 120 N and sits 0.4 m from the fulcrum. Your hand is 1.6 m from the fulcrum. How hard do you push?",
+    prompt:
+      "Class 1. The crate is 120 N and sits 0.4 m from the fulcrum. Your hand is 1.6 m from the fulcrum. How hard do you push?",
     control: "Your guess",
     min: 10,
     max: 160,
@@ -261,7 +282,8 @@ export const PREDICT: Record<MachineId, PredictSpec> = {
     why: "Four strands each shorten 0.5 m, so you haul 2 m of rope. The pull is only 50 N.",
   },
   incline: {
-    prompt: "The ramp is 4 m long and rises 1 m. The crate weighs 200 N. What is the push along the ramp?",
+    prompt:
+      "The ramp is 4 m long and rises 1 m. The crate weighs 200 N. What is the push along the ramp?",
     control: "Your guess",
     min: 20,
     max: 200,
@@ -274,7 +296,8 @@ export const PREDICT: Record<MachineId, PredictSpec> = {
     why: "4 ÷ 1 = 4. The push is 200 ÷ 4 = 50 N. You walk the whole 4 m to gain 1 m.",
   },
   wedge: {
-    prompt: "The wedge is 12 cm long and 3 cm thick. The log resists with 180 N across the split. What blow drives it?",
+    prompt:
+      "The wedge is 12 cm long and 3 cm thick. The log resists with 180 N across the split. What steady input force drives it in the ideal, frictionless model?",
     control: "Your guess",
     min: 15,
     max: 180,
@@ -284,10 +307,11 @@ export const PREDICT: Record<MachineId, PredictSpec> = {
     tolerance: 4,
     format: (value) => `${Math.round(value)} N`,
     hint: "Advantage is length divided by thickness. Divide the resistance by that.",
-    why: "12 ÷ 3 = 4. The blow is 180 ÷ 4 = 45 N. The thin face pays you back by needing more depth.",
+    why: "12 ÷ 3 = 4. The input force is 180 ÷ 4 = 45 N. The thin face pays you back by needing more depth.",
   },
   screw: {
-    prompt: "Pitch is 5 mm. The handle radius is 40 mm. About what advantage does one full turn give?",
+    prompt:
+      "Pitch is 5 mm. The handle radius is 40 mm. About what advantage does one full turn give?",
     control: "Your guess",
     min: 5,
     max: 80,
@@ -317,7 +341,8 @@ export const SCENES: {
   },
   {
     id: "nail",
-    prompt: "A nail sits flush in a board. You need a small push at the far end of a bar to pry it.",
+    prompt:
+      "A nail sits flush in a board. You need a small push at the far end of a bar to pry it.",
     answer: "lever",
     nudge: "A bar and a pivot. The nail is on the short side.",
     why: "A crowbar is a class 1 lever. Short arm on the nail, long arm in your hands.",
