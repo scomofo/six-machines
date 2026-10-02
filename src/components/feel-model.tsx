@@ -1,3 +1,4 @@
+import { PulleyRig } from "@/components/pulley-rig";
 import { Stage } from "@/components/chrome";
 import {
   Bolt,
@@ -6,7 +7,6 @@ import {
   ForceArrow,
   LoadBlock,
   Rope,
-  Sheave,
   WorkSurface,
 } from "@/components/apparatus";
 import { FEEL, type MachineId } from "@/lib/course";
@@ -17,11 +17,16 @@ export function FeelModel({ machine, value }: { machine: MachineId; value: numbe
   const spec = FEEL[machine];
   const effort = n1(spec.effort(value));
   return (
-    <Stage label={`${machine} model: ${spec.control} ${spec.format(value)}`}>
-      <text x="48" y="48" fontSize="13" className="fill-muted">
-        Change the geometry. Watch the bargain.
-      </text>
-      <WorkSurface y={354} />
+    <Stage
+      label={`${machine} model: ${spec.control} ${spec.format(value)}`}
+      viewBox={machine === "pulley" ? "0 0 720 420" : undefined}
+    >
+      {machine !== "pulley" ? (
+        <text x="48" y="48" fontSize="13" className="fill-muted">
+          Change the geometry. Watch the bargain.
+        </text>
+      ) : null}
+      {machine !== "pulley" ? <WorkSurface y={354} /> : null}
       {machine === "lever" ? (
         <>
           <Dimension x1={110} x2={110 + value * 240} y={112} label={`${n1(value)} m load arm`} />
@@ -91,7 +96,7 @@ export function FeelModel({ machine, value }: { machine: MachineId; value: numbe
           <ForceArrow x={603} y={336} dy={-50} label="Lift" output />
         </>
       ) : null}
-      {machine === "pulley" ? <PulleyPortrait strands={value} /> : null}
+      {machine === "pulley" ? <PulleyRig strands={value} /> : null}
       {machine === "incline" ? (
         <>
           <path
@@ -167,57 +172,5 @@ export function FeelModel({ machine, value }: { machine: MachineId; value: numbe
         </>
       ) : null}
     </Stage>
-  );
-}
-
-function PulleyPortrait({ strands }: { strands: number }) {
-  const odd = strands % 2 === 1;
-  let d = `M120 ${odd ? 245 : 66}`;
-  const wheels = [];
-  for (let i = 0; i < strands; i++) {
-    const x = 120 + i * 50;
-    const down = odd ? i % 2 === 1 : i % 2 === 0;
-    const y = down ? 245 : 115;
-    d += `V${y}`;
-    if (i < strands - 1 || !down) {
-      d += `A25 25 0 0 ${down ? 0 : 1} ${x + 50} ${y}`;
-      wheels.push(
-        <g key={i}>
-          <path d={`M${x + 25} ${y}V${down ? 278 : 74}`} className="stroke-metal" strokeWidth="7" />
-          <Sheave x={x + 25} y={y} r={25} />
-        </g>,
-      );
-    }
-  }
-  d += "V187";
-  const freeX = 120 + strands * 50;
-  const middle = 120 + (strands - 1) * 25;
-  return (
-    <>
-      <rect x="88" y="58" width="520" height="16" rx="3" className="machine-wood" />
-      <path
-        d={`M100 278h${(strands - 1) * 50 + 40}`}
-        className="stroke-metal"
-        strokeWidth="12"
-        strokeLinecap="round"
-      />
-      {odd ? (
-        <path d="M120 245v33" className="stroke-metal" strokeWidth="5" />
-      ) : (
-        <Bolt x={120} y={66} r={5} />
-      )}
-      {wheels}
-      <Rope d={d} />
-      <path d={`M${middle} 278v14`} className="stroke-metal" strokeWidth="5" />
-      <LoadBlock x={middle - 40} y={292} width={80} height={56} label="200 N" metal />
-      <circle cx={freeX} cy="187" r="18" className="control-knob fill-effort" />
-      <ForceArrow x={freeX + 40} y={160} dy={50} />
-      <text x="488" y="274" className="fill-accent font-mono" fontSize="20">
-        {strands}×
-      </text>
-      <text x="488" y="296" className="fill-muted" fontSize="12">
-        supporting strands
-      </text>
-    </>
   );
 }

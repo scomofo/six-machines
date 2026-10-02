@@ -9,16 +9,22 @@ import { PulleyLab } from "@/components/labs/pulley";
 import { ScrewLab } from "@/components/labs/screw";
 import { WedgeLab } from "@/components/labs/wedge";
 import { WheelLab } from "@/components/labs/wheel";
-import { isMachineId, MACHINES, type BeatId, type LabProps, type MachineId } from "@/lib/course";
+import {
+  isMachineId,
+  MACHINES,
+  FEEL,
+  type BeatId,
+  type LabProps,
+  type MachineId,
+} from "@/lib/course";
 import { cn } from "@/lib/cn";
 import { useProgress } from "@/lib/progress";
 
 import { Bargain, BeatRail, PredictBoard, TradeBoard } from "@/components/lesson";
 
-const LABS: Record<MachineId, (props: LabProps) => ReactNode> = {
+const LABS: Record<Exclude<MachineId, "pulley">, (props: LabProps) => ReactNode> = {
   lever: LeverLab,
   wheel: WheelLab,
-  pulley: PulleyLab,
   incline: InclineLab,
   wedge: WedgeLab,
   screw: ScrewLab,
@@ -36,9 +42,10 @@ function CoursePage() {
   const navigate = useNavigate({ from: "/" });
   const { beats, capstone, mark, markCapstone, reset, count, benchCount } = useProgress();
   const [beat, setBeat] = useState<BeatId>("feel");
+  const [pulleyStrands, setPulleyStrands] = useState(FEEL.pulley.start);
   const [resetEpoch, setResetEpoch] = useState(0);
   const machine = MACHINES.find((item) => item.id === m) ?? MACHINES[0];
-  const Lab = LABS[machine.id];
+  const Lab = machine.id === "pulley" ? null : LABS[machine.id];
 
   return (
     <div className="min-h-dvh bg-bg text-ink">
@@ -135,6 +142,8 @@ function CoursePage() {
                   {beat === "feel" ? (
                     <TradeBoard
                       machine={machine.id}
+                      value={machine.id === "pulley" ? pulleyStrands : undefined}
+                      onValueChange={machine.id === "pulley" ? setPulleyStrands : undefined}
                       done={beats[machine.id].feel}
                       onExplored={() => mark(machine.id, "feel")}
                       onContinue={() => setBeat("predict")}
@@ -148,7 +157,15 @@ function CoursePage() {
                       onContinue={() => setBeat("bench")}
                     />
                   ) : null}
-                  {beat === "bench" ? (
+                  {beat === "bench" && machine.id === "pulley" ? (
+                    <PulleyLab
+                      strands={pulleyStrands}
+                      onStrandsChange={setPulleyStrands}
+                      passed={beats.pulley.bench}
+                      onPass={() => mark("pulley", "bench")}
+                    />
+                  ) : null}
+                  {beat === "bench" && Lab ? (
                     <Lab
                       passed={beats[machine.id].bench}
                       onPass={() => mark(machine.id, "bench")}
@@ -175,6 +192,7 @@ function CoursePage() {
               variant="ghost"
               onClick={() => {
                 reset();
+                setPulleyStrands(FEEL.pulley.start);
                 setResetEpoch((value) => value + 1);
                 setBeat("feel");
                 navigate({ search: { m: "lever" } });
