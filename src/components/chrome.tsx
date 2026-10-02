@@ -1,5 +1,7 @@
 import {
   useId,
+  useEffect,
+  useState,
   type ButtonHTMLAttributes,
   type CSSProperties,
   type PointerEvent,
@@ -86,33 +88,49 @@ export function RangeField({
   display: string;
   onChange: (value: number) => void;
 }) {
+  // Radix discovers its thumb index from the mounted collection. Reserve the
+  // track during SSR so its transient hidden form input cannot mismatch HTML.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   return (
-    <label className="block">
+    <div className="block">
       <span className="flex items-baseline justify-between gap-3 text-sm">
         <span className="font-medium">{label}</span>
         <span className="font-mono text-muted tabular-nums">{display}</span>
       </span>
-      <Slider.Root
-        className="relative mt-1 flex h-11 w-full touch-none items-center px-3"
-        min={min}
-        max={max}
-        step={step}
-        value={[value]}
-        onValueChange={([next]) => onChange(next ?? value)}
-        aria-label={label}
-      >
-        <Slider.Track className="relative h-1 grow rounded-full bg-line">
-          <Slider.Range className="absolute h-full rounded-full bg-accent" />
-        </Slider.Track>
-        <Slider.Thumb className="relative block size-11 rounded-full bg-transparent before:absolute before:top-1/2 before:left-1/2 before:size-5 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-accent before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" />
-      </Slider.Root>
-    </label>
+      {mounted ? (
+        <Slider.Root
+          className="relative mt-1 flex h-11 w-full touch-none items-center px-3"
+          min={min}
+          max={max}
+          step={step}
+          value={[value]}
+          onValueChange={([next]) => onChange(next ?? value)}
+          aria-label={label}
+        >
+          <Slider.Track className="relative h-1 grow rounded-full bg-line">
+            <Slider.Range className="absolute h-full rounded-full bg-accent" />
+          </Slider.Track>
+          <Slider.Thumb
+            aria-label={label}
+            className="relative block size-11 rounded-full bg-transparent before:absolute before:top-1/2 before:left-1/2 before:size-5 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-accent before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          />
+        </Slider.Root>
+      ) : (
+        <div aria-hidden="true" className="relative mt-1 flex h-11 items-center px-3">
+          <div className="h-1 w-full rounded-full bg-line" />
+        </div>
+      )}
+    </div>
   );
 }
 
 export function Readouts({ items }: { items: { label: string; value: string; hot?: boolean }[] }) {
   return (
-    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-4">
+    <dl
+      className="bench-readouts grid gap-px overflow-hidden rounded-lg border border-line bg-line"
+      style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+    >
       {items.map((item) => (
         <div key={item.label} className="bg-elevated px-3 py-3">
           <dt className="text-xs font-medium text-muted">{item.label}</dt>
@@ -150,7 +168,7 @@ export function CompareBar({
   const markPct = Math.min(100, (mark / max) * 100);
   const clear = mode === "under" ? value <= mark + 0.051 : value + 0.051 >= mark;
   return (
-    <div>
+    <div className="force-budget">
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="text-muted">{valueLabel}</span>
         <span className={cn("font-mono tabular-nums", clear ? "text-ok" : "text-ink")}>
@@ -159,7 +177,10 @@ export function CompareBar({
       </div>
       <div className="relative mt-2 h-8">
         <div className="absolute inset-x-0 top-3 h-2 rounded-full bg-line">
-          <div className="h-full rounded-full bg-accent" style={{ width: `${valuePct}%` }} />
+          <div
+            className={cn("h-full rounded-full", clear ? "bg-ok" : "bg-effort")}
+            style={{ width: `${valuePct}%` }}
+          />
         </div>
         <div className="absolute top-1 h-6 w-px bg-ink" style={{ left: `${markPct}%` }} />
       </div>
@@ -186,9 +207,11 @@ export function Job({
   secondary?: { label: string; onClick: () => void };
 }) {
   return (
-    <section className="rounded-xl border border-line bg-elevated p-4">
+    <section
+      className={cn("bench-job rounded-xl border border-line bg-elevated p-4", `job-${tone}`)}
+    >
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-sans text-sm font-medium text-muted">The job</h2>
+        <h2 className="font-sans text-sm font-medium text-muted">Your experiment</h2>
         {done ? (
           <span className="inline-flex items-center gap-1 text-sm font-medium text-ok">
             <Check className="size-4" aria-hidden="true" />
@@ -241,6 +264,12 @@ export function Stage({
   const [vx, vy, width, height] = viewBox.split(" ").map(Number);
   return (
     <div className="machine-stage overflow-hidden rounded-xl border border-line bg-elevated">
+      <div className="stage-caption">
+        <span>WORKSHOP / LIVE MODEL</span>
+        <span>
+          <i className="legend-effort" /> Input <i className="legend-output" /> Output
+        </span>
+      </div>
       <svg
         ref={svgRef}
         viewBox={viewBox}
@@ -258,9 +287,9 @@ export function Stage({
         onPointerCancel={onPointerCancel}
       >
         <defs>
-          <linearGradient id={`${id}-metal`} x2="1" y2="1">
+          <linearGradient id={`${id}-metal`} x1="0" y1="0" x2="0" y2="1">
             <stop stopColor="var(--color-elevated)" />
-            <stop offset="0.45" stopColor="var(--color-surface)" />
+            <stop offset="0.32" stopColor="var(--color-surface)" />
             <stop offset="1" stopColor="var(--color-metal)" />
           </linearGradient>
           <pattern id={`${id}-wood`} width="96" height="24" patternUnits="userSpaceOnUse">
@@ -278,8 +307,8 @@ export function Stage({
               d="M24 0H0V24"
               fill="none"
               stroke="var(--color-line)"
-              strokeWidth="0.5"
-              opacity="0.4"
+              strokeWidth="0.55"
+              opacity="0.6"
             />
           </pattern>
         </defs>
@@ -289,6 +318,17 @@ export function Stage({
           width={width}
           height={height}
           fill={`url(#${id}-grid)`}
+          pointerEvents="none"
+        />
+        <rect
+          x={vx + 16}
+          y={vy + 16}
+          width={width - 32}
+          height={height - 32}
+          rx="4"
+          fill="none"
+          className="stroke-line"
+          strokeWidth="0.6"
           pointerEvents="none"
         />
         {children}

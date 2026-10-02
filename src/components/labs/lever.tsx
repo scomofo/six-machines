@@ -1,4 +1,4 @@
-import { LoadBlock } from "@/components/apparatus";
+import { Bolt, Dimension, ForceArrow, LoadBlock, WorkSurface } from "@/components/apparatus";
 import { useRef, useState, type PointerEvent } from "react";
 import { CompareBar, Job, RangeField, Readouts, Segmented, Stage } from "@/components/chrome";
 import type { LabProps } from "@/lib/course";
@@ -40,8 +40,6 @@ export function LeverLab({ passed, onPass }: LabProps) {
 
   const pivotX = klass === "1" ? xOf(fulcrum) : xOf(0);
   const pivot = { x: pivotX, y: BEAM_Y };
-  const left = rot(LEFT, BEAM_Y, pivot.x, pivot.y, angle);
-  const right = rot(RIGHT, BEAM_Y, pivot.x, pivot.y, angle);
   const loadX = klass === "2" ? xOf(loadPos) : klass === "3" ? RIGHT : LEFT;
   const youX = klass === "3" ? xOf(effortPos) : RIGHT;
   const loadPt = rot(loadX, BEAM_Y, pivot.x, pivot.y, angle);
@@ -118,7 +116,7 @@ export function LeverLab({ passed, onPass }: LabProps) {
   const tone = error ? "bad" : ready ? (passed ? "done" : "ready") : "idle";
 
   return (
-    <div className="space-y-6">
+    <div className="bench-layout">
       <Segmented
         label="Class of lever"
         value={klass}
@@ -144,48 +142,47 @@ export function LeverLab({ passed, onPass }: LabProps) {
         onPointerUp={onUp}
         onPointerCancel={onUp}
       >
-        <line
-          x1={72}
-          y1={BEAM_Y + 52}
-          x2={660}
-          y2={BEAM_Y + 52}
-          className="stroke-line"
-          strokeWidth={1}
-        />
-        <line
-          x1={left.x}
-          y1={left.y}
-          x2={right.x}
-          y2={right.y}
-          className="stroke-ink"
-          strokeWidth={8}
-          strokeLinecap="round"
-        />
-        <line
-          x1={left.x}
-          y1={left.y - 2}
-          x2={right.x}
-          y2={right.y - 2}
-          className="stroke-metal"
-          strokeWidth={2}
-          strokeLinecap="round"
-          pointerEvents="none"
-        />
+        <WorkSurface y={248} />
+        <Dimension x1={loadX} x2={pivotX} y={91} label={`Load arm · ${n1(loadArm)} m`} />
+        <Dimension x1={pivotX} x2={youX} y={115} label={`Effort arm · ${n1(effortArm)} m`} input />
+        <g transform={`rotate(${angle} ${pivot.x} ${pivot.y})`} pointerEvents="none">
+          <rect
+            x={LEFT - 9}
+            y={BEAM_Y - 10}
+            width={SPAN + 18}
+            height="20"
+            rx="5"
+            className="machine-metal"
+          />
+          <path d={`M${LEFT} ${BEAM_Y - 6}H${RIGHT}`} className="material-highlight" />
+          {Array.from({ length: 21 }, (_, i) => (
+            <path
+              key={i}
+              d={`M${LEFT + i * 26} ${BEAM_Y + 4}v${i % 5 === 0 ? 5 : 3}`}
+              className="stroke-muted"
+              strokeWidth="1"
+            />
+          ))}
+          <Bolt x={LEFT} y={BEAM_Y} />
+          <Bolt x={RIGHT} y={BEAM_Y} />
+        </g>
         {klass === "1" ? (
           <g onPointerDown={onDown("1")} className="cursor-grab">
             <polygon
               points={`${pivot.x},${BEAM_Y + 6} ${pivot.x - 22},${BEAM_Y + 48} ${pivot.x + 22},${BEAM_Y + 48}`}
-              className="fill-accent"
+              className="machine-metal"
             />
-            <line
-              x1={pivot.x - 34}
-              y1={BEAM_Y + 48}
-              x2={pivot.x + 34}
-              y2={BEAM_Y + 48}
-              className="stroke-ink"
-              strokeWidth={3}
-              strokeLinecap="round"
+            <rect
+              x={pivot.x - 36}
+              y={BEAM_Y + 43}
+              width="72"
+              height="9"
+              rx="2"
+              className="machine-wood"
             />
+            <Bolt x={pivot.x} y={BEAM_Y + 17} r={6} />
+            <Bolt x={pivot.x - 26} y={BEAM_Y + 48} r={2} />
+            <Bolt x={pivot.x + 26} y={BEAM_Y + 48} r={2} />
             <circle cx={pivot.x} cy={BEAM_Y + 28} r={36} fill="transparent" />
           </g>
         ) : (
@@ -214,7 +211,7 @@ export function LeverLab({ passed, onPass }: LabProps) {
           onPointerDown={klass === "3" ? onDown("3") : undefined}
           className={klass === "3" ? "cursor-grab" : undefined}
         >
-          <circle cx={youPt.x} cy={youPt.y} r={20} className="control-knob fill-accent" />
+          <circle cx={youPt.x} cy={youPt.y} r={20} className="control-knob fill-effort" />
           <text
             x={youPt.x}
             y={youPt.y}
@@ -228,6 +225,16 @@ export function LeverLab({ passed, onPass }: LabProps) {
           </text>
           {klass === "3" ? <circle cx={youPt.x} cy={youPt.y} r={36} fill="transparent" /> : null}
         </g>
+        <ForceArrow
+          x={youPt.x}
+          y={klass === "1" ? youPt.y - 74 : youPt.y + 72}
+          dy={klass === "1" ? 43 : -43}
+          label="Effort"
+        />
+        <ForceArrow x={loadPt.x - 55} y={loadPt.y - 20} dy={-48} output />
+        <text x={pivot.x} y={279} textAnchor="middle" fontSize="12" className="fill-muted">
+          {klass === "1" ? "Drag the bearing" : "Fixed fulcrum"}
+        </text>
       </Stage>
       <Readouts
         items={[
@@ -241,81 +248,83 @@ export function LeverLab({ passed, onPass }: LabProps) {
           },
         ]}
       />
-      {klass === "3" ? (
-        <CompareBar
-          value={gain}
-          mark={2}
-          valueLabel="How far the load moves, compared with your hand"
-          valueText={`${n1(gain)}×`}
-          mode="over"
-          caption="Hairline is 2× reach. The bar has to meet or pass it."
-        />
-      ) : (
-        <CompareBar
-          value={effort}
-          mark={BUDGET}
-          valueLabel="Ideal effort"
-          valueText={`${n1(effort)} N`}
-          mode="under"
-          caption={`Hairline is your ${BUDGET} N push. The bar has to stay at or left of it.`}
-        />
-      )}
-      {klass === "1" ? (
-        <RangeField
-          label="Fulcrum, from the load"
-          min={0.35}
-          max={1.65}
-          step={0.05}
-          value={fulcrum}
-          display={`${n1(fulcrum)} m`}
-          onChange={(value) => {
-            setFulcrum(value);
-            resetPose();
-          }}
-        />
-      ) : null}
-      {klass === "2" ? (
-        <RangeField
-          label="Load, from the fulcrum"
-          min={0.4}
-          max={1.6}
-          step={0.05}
-          value={loadPos}
-          display={`${n1(loadPos)} m`}
-          onChange={(value) => {
-            setLoadPos(value);
-            resetPose();
-          }}
-        />
-      ) : null}
-      {klass === "3" ? (
-        <RangeField
-          label="Hand, from the fulcrum"
-          min={0.4}
-          max={1.6}
-          step={0.05}
-          value={effortPos}
-          display={`${n1(effortPos)} m`}
-          onChange={(value) => {
-            setEffortPos(value);
-            resetPose();
-          }}
-        />
-      ) : null}
-      <Job
-        hint={hint}
-        tone={tone}
-        action={klass === "3" ? "Move it" : "Lift"}
-        onAction={lift}
-        done={passed}
-      >
-        {klass === "1" &&
-          "The crate is 120 N. You can push with 40 N. Place the fulcrum, then lift."}
-        {klass === "2" &&
-          "Same crate, wheelbarrow arrangement. Move the load toward the wheel until 40 N will lift it."}
-        {klass === "3" &&
-          "Place your hand so the load moves at least twice as far as your hand, then move it."}
-      </Job>
+      <div className="bench-controls">
+        {klass === "3" ? (
+          <CompareBar
+            value={gain}
+            mark={2}
+            valueLabel="How far the load moves, compared with your hand"
+            valueText={`${n1(gain)}×`}
+            mode="over"
+            caption="Hairline is 2× reach. The bar has to meet or pass it."
+          />
+        ) : (
+          <CompareBar
+            value={effort}
+            mark={BUDGET}
+            valueLabel="Ideal effort"
+            valueText={`${n1(effort)} N`}
+            mode="under"
+            caption={`Hairline is your ${BUDGET} N push. The bar has to stay at or left of it.`}
+          />
+        )}
+        {klass === "1" ? (
+          <RangeField
+            label="Fulcrum, from the load"
+            min={0.35}
+            max={1.65}
+            step={0.05}
+            value={fulcrum}
+            display={`${n1(fulcrum)} m`}
+            onChange={(value) => {
+              setFulcrum(value);
+              resetPose();
+            }}
+          />
+        ) : null}
+        {klass === "2" ? (
+          <RangeField
+            label="Load, from the fulcrum"
+            min={0.4}
+            max={1.6}
+            step={0.05}
+            value={loadPos}
+            display={`${n1(loadPos)} m`}
+            onChange={(value) => {
+              setLoadPos(value);
+              resetPose();
+            }}
+          />
+        ) : null}
+        {klass === "3" ? (
+          <RangeField
+            label="Hand, from the fulcrum"
+            min={0.4}
+            max={1.6}
+            step={0.05}
+            value={effortPos}
+            display={`${n1(effortPos)} m`}
+            onChange={(value) => {
+              setEffortPos(value);
+              resetPose();
+            }}
+          />
+        ) : null}
+        <Job
+          hint={hint}
+          tone={tone}
+          action={klass === "3" ? "Move it" : "Lift"}
+          onAction={lift}
+          done={passed}
+        >
+          {klass === "1" &&
+            "The crate is 120 N. You can push with 40 N. Place the fulcrum, then lift."}
+          {klass === "2" &&
+            "Same crate, wheelbarrow arrangement. Move the load toward the wheel until 40 N will lift it."}
+          {klass === "3" &&
+            "Place your hand so the load moves at least twice as far as your hand, then move it."}
+        </Job>
+      </div>
     </div>
   );
 }

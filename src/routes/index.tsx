@@ -1,3 +1,4 @@
+import { MachineMark } from "@/components/apparatus";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -42,7 +43,7 @@ function CoursePage() {
   return (
     <div className="min-h-dvh bg-bg text-ink">
       <header className="safe-top sticky top-0 z-20 border-b border-line bg-bg">
-        <div className="mx-auto flex max-w-6xl items-end justify-between gap-4 px-4 py-4 lg:px-6">
+        <div className="mx-auto flex max-w-[1500px] items-end justify-between gap-4 px-4 py-4 lg:px-6">
           <div>
             <p className="text-xs font-medium tracking-wide text-muted">Workshop course</p>
             <p className="font-display text-2xl font-medium tracking-tight">Six Machines</p>
@@ -52,10 +53,10 @@ function CoursePage() {
           </p>
         </div>
       </header>
-      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-6 lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-12 lg:px-6 lg:py-8">
+      <div className="mx-auto grid w-full max-w-[1500px] gap-8 px-4 py-6 lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-8 lg:px-6 lg:py-8">
         <nav
           aria-label="Machines"
-          className="flex min-w-0 gap-2 overflow-x-auto lg:flex-col lg:gap-1 lg:overflow-visible"
+          className="machine-nav flex min-w-0 gap-2 overflow-x-auto lg:flex-col lg:gap-2 lg:overflow-visible"
         >
           {MACHINES.map((item) => {
             const active = item.id === machine.id;
@@ -69,12 +70,15 @@ function CoursePage() {
                   navigate({ search: { m: item.id } });
                 }}
                 className={cn(
-                  "flex h-12 shrink-0 items-center gap-3 rounded-lg border px-3 text-left whitespace-nowrap lg:w-full",
+                  "flex h-16 shrink-0 items-center gap-3 rounded-lg border px-3 text-left whitespace-nowrap lg:w-full",
                   active ? "border-line bg-elevated" : "border-transparent hover:bg-surface",
                 )}
               >
-                <span className="w-6 font-mono text-xs text-muted tabular-nums">{item.index}</span>
-                <span className="font-medium">{item.name}</span>
+                <MachineMark machine={item.id} />
+                <span>
+                  <span className="block text-[10px] font-mono text-muted">BENCH {item.index}</span>
+                  <span className="font-medium">{item.name}</span>
+                </span>
                 <span className="ml-auto inline-flex w-4 justify-center">
                   {Object.values(beats[item.id]).every(Boolean) ? (
                     <Check className="size-4 text-ok" aria-label="Complete" />
@@ -111,21 +115,21 @@ function CoursePage() {
                   </p>
                 </section>
               ) : null}
-              <p className="font-mono text-xs text-muted tabular-nums">{machine.index}</p>
-              <h1 className="display mt-1">{machine.name}</h1>
-              <p className="mt-3 max-w-xl text-pretty text-muted">{machine.sentence}</p>
-              <p className="mt-4 inline-block rounded-sm bg-surface px-3 py-2 font-mono text-sm text-ink">
-                {machine.formula}
-              </p>
-              <p className="mt-3 max-w-xl text-sm text-pretty text-subtle">{machine.trade}</p>
-              <p className="mt-2 text-sm text-muted">Seen in {machine.world}.</p>
-              <div className="mt-6">
-                <p className="mb-4 text-sm text-muted">
-                  Mechanical advantage (MA) is output force divided by input force; it has no units.
-                  The ratios assume ideal, frictionless machines, steady motion, perpendicular lever
-                  forces and vertical supporting pulley strands. A single-start screw has lead equal
-                  to pitch. Use the same units for both lengths.
-                </p>
+              <div className="lesson-header">
+                <div>
+                  <p className="font-mono text-xs text-effort tabular-nums">
+                    THE SIX MACHINES / {machine.index}
+                  </p>
+                  <h1 className="display mt-2">{machine.name}</h1>
+                  <p className="mt-3 max-w-2xl text-pretty text-muted">{machine.sentence}</p>
+                  <p className="mt-3 text-xs text-muted">Seen in {machine.world}.</p>
+                </div>
+                <div className="lesson-formula">
+                  <p>{machine.formula}</p>
+                  <p>{machine.trade}</p>
+                </div>
+              </div>
+              <div>
                 <BeatRail value={beat} done={beats[machine.id]} onChange={setBeat} />
                 <div className="mt-6" key={`${machine.id}-${beat}`}>
                   {beat === "feel" ? (
@@ -154,6 +158,15 @@ function CoursePage() {
               </div>
             </div>
           )}
+          <details className="model-assumptions">
+            <summary>About this ideal model</summary>
+            <p>
+              Mechanical advantage (MA) is output force divided by input force; it has no units. The
+              ratios assume ideal, frictionless machines, steady motion, perpendicular lever forces
+              and vertical supporting pulley strands. A single-start screw has lead equal to pitch.
+              Use the same units for both lengths.
+            </p>
+          </details>
           <div className="mt-10 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="max-w-md text-sm text-subtle">
               Ideal machines. Friction set aside, so the ratio stays visible.
