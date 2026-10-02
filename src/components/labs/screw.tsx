@@ -1,3 +1,4 @@
+import { DialMarks } from "@/components/apparatus";
 import { useRef, useState, type PointerEvent } from "react";
 import { CompareBar, Job, RangeField, Readouts, Stage } from "@/components/chrome";
 import type { LabProps } from "@/lib/course";
@@ -126,7 +127,7 @@ export function ScrewLab({ passed, onPass }: LabProps) {
           width={250}
           height={200}
           rx={8}
-          className="fill-bg stroke-line"
+          className="machine-wood"
           strokeWidth={2}
         />
         <text x={64} y={boardTop + 22} fontSize={13} className="fill-muted">
@@ -137,7 +138,7 @@ export function ScrewLab({ passed, onPass }: LabProps) {
           y={shankTop}
           width={44}
           height={shankLen}
-          className="fill-elevated stroke-ink"
+          className="machine-metal"
           strokeWidth={2}
         />
         {threads.map((y) => (
@@ -154,21 +155,10 @@ export function ScrewLab({ passed, onPass }: LabProps) {
         ))}
         <rect x={132} y={headTop} width={88} height={headH} rx={3} className="fill-ink" />
         <line x1={360} y1={48} x2={360} y2={380} className="stroke-line" strokeWidth={1} />
-        <circle
-          cx={DIAL.x}
-          cy={DIAL.y}
-          r={handleR + 18}
-          className="fill-none stroke-line"
-          strokeWidth={1.5}
-        />
-        <line
-          x1={DIAL.x}
-          y1={DIAL.y - handleR - 18}
-          x2={DIAL.x}
-          y2={DIAL.y - handleR - 6}
-          className="stroke-muted"
-          strokeWidth={2}
-        />
+        <DialMarks cx={DIAL.x} cy={DIAL.y} radius={handleR + 18} />
+        <text x={DIAL.x} y={52} textAnchor="middle" fontSize={13} className="fill-muted">
+          Clockwise advances
+        </text>
         <g transform={`rotate(${(theta * 180) / Math.PI} ${DIAL.x} ${DIAL.y})`}>
           <line
             x1={DIAL.x - handleR}
@@ -179,7 +169,7 @@ export function ScrewLab({ passed, onPass }: LabProps) {
             strokeWidth={6}
             strokeLinecap="round"
           />
-          <circle cx={DIAL.x + handleR} cy={DIAL.y} r={14} className="fill-accent" />
+          <circle cx={DIAL.x + handleR} cy={DIAL.y} r={14} className="control-knob fill-accent" />
           <circle cx={DIAL.x} cy={DIAL.y} r={5} className="fill-ink" />
         </g>
         <circle

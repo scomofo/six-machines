@@ -63,39 +63,47 @@ export function WedgeLab({ passed, onPass }: LabProps) {
   return (
     <div className="space-y-6">
       <Stage label="Wedge driven into a log" viewBox="0 0 720 380">
-        <g>
+        <g className="log-pose" style={{ transform: `translateY(${-gap}px)` }}>
           <rect
             x={logX}
-            y={midY - gap - 72}
+            y={midY - 72}
             width={360}
             height={72}
             rx={14}
-            className="fill-bg stroke-ink"
-            strokeWidth={2}
-          />
-          <rect
-            x={logX}
-            y={midY + gap}
-            width={360}
-            height={72}
-            rx={14}
-            className="fill-bg stroke-ink"
+            className="machine-wood"
             strokeWidth={2}
           />
         </g>
-        <g key={`shake-${shakes}`} className={shakes > 0 ? "bind-shake" : undefined}>
-          <polygon
-            points={`${backX},${midY - thickPx / 2} ${backX},${midY + thickPx / 2} ${tipX},${midY}`}
-            className="fill-accent"
+        <g className="log-pose" style={{ transform: `translateY(${gap}px)` }}>
+          <rect
+            x={logX}
+            y={midY}
+            width={360}
+            height={72}
+            rx={14}
+            className="machine-wood"
+            strokeWidth={2}
           />
+        </g>
+        <g className="wedge-pose" style={{ transform: `translateX(${pen * 170}px)` }}>
+          <g key={`shake-${shakes}`} className={shakes > 0 ? "bind-shake" : undefined}>
+            <polygon
+              points={`${backX - pen * 170},${midY - thickPx / 2} ${backX - pen * 170},${midY + thickPx / 2} ${tipX - pen * 170},${midY}`}
+              className="machine-metal"
+            />
+            <path
+              d={`M${backX - pen * 170 + 4} ${midY - thickPx / 2 + 4}L${tipX - pen * 170 - 12} ${midY}`}
+              className="material-highlight"
+            />
+          </g>
         </g>
         <g
           key={`swing-${swings}`}
           className={swings > 0 ? "mallet-swing" : undefined}
           style={{ transformOrigin: "92px 150px", transformBox: "view-box" }}
         >
-          <rect x={48} y={132} width={72} height={26} rx={6} className="fill-ink" />
-          <rect x={78} y={158} width={10} height={64} rx={3} className="fill-ink" />
+          <rect x={48} y={132} width={72} height={26} rx={6} className="machine-metal" />
+          <rect x={78} y={158} width={10} height={64} rx={3} className="machine-wood" />
         </g>
       </Stage>
       <Readouts

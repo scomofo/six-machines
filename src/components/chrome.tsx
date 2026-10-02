@@ -1,4 +1,11 @@
-import type { ButtonHTMLAttributes, PointerEvent, ReactNode, RefObject } from "react";
+import {
+  useId,
+  type ButtonHTMLAttributes,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import * as Slider from "@radix-ui/react-slider";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -97,19 +104,13 @@ export function RangeField({
         <Slider.Track className="relative h-1 grow rounded-full bg-line">
           <Slider.Range className="absolute h-full rounded-full bg-accent" />
         </Slider.Track>
-        <Slider.Thumb
-          className="relative block size-11 rounded-full bg-transparent before:absolute before:top-1/2 before:left-1/2 before:size-5 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-accent before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-        />
+        <Slider.Thumb className="relative block size-11 rounded-full bg-transparent before:absolute before:top-1/2 before:left-1/2 before:size-5 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-accent before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" />
       </Slider.Root>
     </label>
   );
 }
 
-export function Readouts({
-  items,
-}: {
-  items: { label: string; value: string; hot?: boolean }[];
-}) {
+export function Readouts({ items }: { items: { label: string; value: string; hot?: boolean }[] }) {
   return (
     <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-4">
       {items.map((item) => (
@@ -152,7 +153,9 @@ export function CompareBar({
     <div>
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="text-muted">{valueLabel}</span>
-        <span className={cn("font-mono tabular-nums", clear ? "text-ok" : "text-ink")}>{valueText}</span>
+        <span className={cn("font-mono tabular-nums", clear ? "text-ok" : "text-ink")}>
+          {valueText}
+        </span>
       </div>
       <div className="relative mt-2 h-8">
         <div className="absolute inset-x-0 top-3 h-2 rounded-full bg-line">
@@ -234,18 +237,60 @@ export function Stage({
   onPointerUp?: (event: PointerEvent<SVGSVGElement>) => void;
   onPointerCancel?: (event: PointerEvent<SVGSVGElement>) => void;
 }) {
+  const id = useId();
+  const [vx, vy, width, height] = viewBox.split(" ").map(Number);
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-elevated">
+    <div className="machine-stage overflow-hidden rounded-xl border border-line bg-elevated">
       <svg
         ref={svgRef}
         viewBox={viewBox}
         role="img"
         aria-label={label}
         className="stage-svg block h-auto w-full touch-none select-none"
+        style={
+          {
+            "--machine-wood": `url(#${id}-wood)`,
+            "--machine-metal": `url(#${id}-metal)`,
+          } as CSSProperties
+        }
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerCancel}
       >
+        <defs>
+          <linearGradient id={`${id}-metal`} x2="1" y2="1">
+            <stop stopColor="var(--color-elevated)" />
+            <stop offset="0.45" stopColor="var(--color-surface)" />
+            <stop offset="1" stopColor="var(--color-metal)" />
+          </linearGradient>
+          <pattern id={`${id}-wood`} width="96" height="24" patternUnits="userSpaceOnUse">
+            <rect width="96" height="24" fill="var(--color-timber)" />
+            <path
+              d="M0 5Q24 1 48 5T96 5 M0 17Q32 23 64 17T96 17"
+              fill="none"
+              stroke="var(--color-timber-grain)"
+              strokeWidth="0.7"
+              opacity="0.35"
+            />
+          </pattern>
+          <pattern id={`${id}-grid`} width="24" height="24" patternUnits="userSpaceOnUse">
+            <path
+              d="M24 0H0V24"
+              fill="none"
+              stroke="var(--color-line)"
+              strokeWidth="0.5"
+              opacity="0.4"
+            />
+          </pattern>
+        </defs>
+        <rect
+          x={vx}
+          y={vy}
+          width={width}
+          height={height}
+          fill={`url(#${id}-grid)`}
+          pointerEvents="none"
+        />
         {children}
       </svg>
     </div>
