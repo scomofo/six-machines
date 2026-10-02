@@ -1,4 +1,4 @@
-import { LoadBlock } from "@/components/apparatus";
+import { Bolt, ForceArrow, LoadBlock, Rope, Sheave, WorkSurface } from "@/components/apparatus";
 import { useRef, useState, type PointerEvent } from "react";
 import { CompareBar, Job, Readouts, Segmented, Stage } from "@/components/chrome";
 import type { LabProps } from "@/lib/course";
@@ -117,7 +117,7 @@ export function PulleyLab({ passed, onPass }: LabProps) {
   const hint = error ?? (can ? readyHint : coach);
 
   return (
-    <div className="space-y-6">
+    <div className="bench-layout">
       <Segmented
         label="Pulley system"
         value={system}
@@ -137,15 +137,14 @@ export function PulleyLab({ passed, onPass }: LabProps) {
         onPointerUp={onUp}
         onPointerCancel={onUp}
       >
-        <line
-          x1={80}
-          y1={40}
-          x2={640}
-          y2={40}
-          className="stroke-ink"
-          strokeWidth={6}
-          strokeLinecap="round"
-        />
+        <rect x="80" y="26" width="560" height="20" rx="3" className="machine-wood" />
+        {[100, 620].map((x) => (
+          <g key={x}>
+            <rect x={x - 12} y="23" width="24" height="26" rx="2" className="machine-metal" />
+            <Bolt x={x} y={36} />
+          </g>
+        ))}
+        <WorkSurface y={380} />
         {system === "fixed" ? <Fixed rope={rope} onDown={onDown} /> : null}
         {system === "movable" ? <Movable rope={rope} onDown={onDown} /> : null}
         {system === "tackle" ? <Tackle rope={rope} onDown={onDown} /> : null}
@@ -161,25 +160,27 @@ export function PulleyLab({ passed, onPass }: LabProps) {
           { label: "Rope hauled", value: `${n1(rope)} m` },
         ]}
       />
-      <CompareBar
-        value={effort}
-        mark={BUDGET}
-        valueLabel="Ideal pull"
-        valueText={`${n1(effort)} N`}
-        mode="under"
-        caption={`Hairline is your ${BUDGET} N pull. The bar has to stay at or left of it.`}
-      />
-      <Job
-        hint={hint}
-        tone={error ? "bad" : can ? (passed ? "done" : "ready") : "idle"}
-        action="Haul"
-        onAction={haul}
-        done={passed}
-        secondary={{ label: "Slack the rope", onClick: slack }}
-      >
-        The load is 200 N. You can pull with 50 N. Choose a system that can hold it, then haul a
-        meter of rope.
-      </Job>
+      <div className="bench-controls">
+        <CompareBar
+          value={effort}
+          mark={BUDGET}
+          valueLabel="Ideal pull"
+          valueText={`${n1(effort)} N`}
+          mode="under"
+          caption={`Hairline is your ${BUDGET} N pull. The bar has to stay at or left of it.`}
+        />
+        <Job
+          hint={hint}
+          tone={error ? "bad" : can ? (passed ? "done" : "ready") : "idle"}
+          action="Haul"
+          onAction={haul}
+          done={passed}
+          secondary={{ label: "Slack the rope", onClick: slack }}
+        >
+          The load is 200 N. You can pull with 50 N. Choose a system that can hold it, then haul a
+          meter of rope.
+        </Job>
+      </div>
     </div>
   );
 }
@@ -191,7 +192,7 @@ function LoadBox({ x, y }: { x: number; y: number }) {
 function Hand({ x, y, onDown }: { x: number; y: number; onDown: (event: PointerEvent) => void }) {
   return (
     <g onPointerDown={onDown} className="cursor-grab">
-      <circle cx={x} cy={y} r={22} className="control-knob fill-accent" />
+      <circle cx={x} cy={y} r={22} className="control-knob fill-effort" />
       <text
         x={x}
         y={y}
@@ -213,72 +214,70 @@ function Fixed({ rope, onDown }: { rope: number; onDown: (event: PointerEvent) =
   const handY = 150 + rope * SCALE;
   return (
     <g>
-      <line x1={214} y1={286} x2={258} y2={286} className="stroke-line" strokeDasharray="4 4" />
-      <circle cx={300} cy={78} r={30} className="machine-metal" />
-      <circle cx={300} cy={78} r={4} className="fill-ink" />
-      <line x1={270} y1={78} x2={270} y2={loadY} className="stroke-ink" strokeWidth={2} />
-      <line x1={330} y1={78} x2={330} y2={handY} className="stroke-ink" strokeWidth={2} />
+      <path d="M300 46V78" className="stroke-metal" strokeWidth="10" />
+      <Sheave x={300} y={78} r={30} angle={(((rope * SCALE) / 30) * 180) / Math.PI} />
+      <Rope d={`M270 ${loadY}V78A30 30 0 0 1 330 78V${handY}`} />
       <LoadBox x={270} y={loadY} />
       <Hand x={330} y={handY} onDown={onDown} />
+      <ForceArrow x={369} y={handY - 35} dy={54} label="Pull down" />
+      <ForceArrow x={210} y={loadY + 28} dy={-50} output />
+      <text x="440" y="155" className="fill-muted" fontSize="13">
+        A change of direction.
+      </text>
+      <text x="440" y="178" className="fill-accent font-mono" fontSize="16">
+        1 supporting strand
+      </text>
     </g>
   );
 }
-
 function Movable({ rope, onDown }: { rope: number; onDown: (event: PointerEvent) => void }) {
   const pulleyY = 292 - (rope / 2) * SCALE;
   const handY = 150 - rope * SCALE;
   return (
     <g>
-      <line x1={196} y1={292} x2={250} y2={292} className="stroke-line" strokeDasharray="4 4" />
-      <line x1={218} y1={40} x2={218} y2={pulleyY} className="stroke-ink" strokeWidth={2} />
-      <circle cx={246} cy={pulleyY} r={28} className="machine-metal" />
-      <circle cx={246} cy={pulleyY} r={4} className="fill-ink" />
-      <line x1={274} y1={pulleyY} x2={274} y2={handY} className="stroke-ink" strokeWidth={2} />
+      <Bolt x={218} y={40} r={6} />
+      <path d={`M246 ${pulleyY}v38`} className="stroke-metal" strokeWidth="8" />
+      <Sheave x={246} y={pulleyY} r={28} angle={(((-rope * SCALE) / 56) * 180) / Math.PI} />
+      <Rope d={`M218 40V${pulleyY}A28 28 0 0 0 274 ${pulleyY}V${handY}`} />
       <LoadBox x={246} y={pulleyY + 30} />
       <Hand x={274} y={handY} onDown={onDown} />
+      <ForceArrow x={313} y={handY + 35} dy={-54} label="Pull up" />
+      <ForceArrow x={180} y={pulleyY + 40} dy={-48} output />
+      <text x="425" y="220" className="fill-muted" fontSize="13">
+        The wheel rises with the load.
+      </text>
+      <text x="425" y="244" className="fill-accent font-mono" fontSize="16">
+        2 supporting strands
+      </text>
     </g>
   );
 }
-
 function Tackle({ rope, onDown }: { rope: number; onDown: (event: PointerEvent) => void }) {
   const blockY = 262 - (rope / 4) * SCALE;
   const handY = 118 + rope * SCALE;
   return (
     <g>
-      <rect
-        x={170}
-        y={262}
-        width={220}
-        height={32}
-        rx={8}
-        className="fill-none stroke-line"
-        strokeDasharray="4 5"
+      <path d="M300 46V80" className="stroke-metal" strokeWidth="9" />
+      <rect x="231" y="47" width="169" height="64" rx="12" className="machine-metal" />
+      <rect x="181" y={blockY - 32} width="168" height="64" rx="12" className="machine-metal" />
+      <Sheave x={265} y={80} r={25} angle={(((rope * SCALE) / 25) * 180) / Math.PI} />
+      <Sheave x={365} y={80} r={25} angle={(((rope * SCALE) / 25) * 180) / Math.PI} />
+      <Sheave x={215} y={blockY} r={25} angle={(((-rope * SCALE) / 50) * 180) / Math.PI} />
+      <Sheave x={315} y={blockY} r={25} angle={(((-rope * SCALE) / 50) * 180) / Math.PI} />
+      <Rope
+        d={`M190 40V${blockY}A25 25 0 0 0 240 ${blockY}V80A25 25 0 0 1 290 80V${blockY}A25 25 0 0 0 340 ${blockY}V80A25 25 0 0 1 390 80V${handY}`}
       />
-      <rect
-        x={160}
-        y={56}
-        width={250}
-        height={32}
-        rx={8}
-        className="fill-elevated stroke-ink"
-        strokeWidth={2}
-      />
-      {[190, 240, 290, 340].map((x) => (
-        <line key={x} x1={x} y1={88} x2={x} y2={blockY} className="stroke-ink" strokeWidth={2} />
-      ))}
-      <rect
-        x={170}
-        y={blockY}
-        width={220}
-        height={32}
-        rx={8}
-        className="machine-metal"
-        strokeWidth={2}
-      />
-      <line x1={410} y1={72} x2={520} y2={72} className="stroke-ink" strokeWidth={2} />
-      <line x1={520} y1={72} x2={520} y2={handY} className="stroke-ink" strokeWidth={2} />
+      <Bolt x={190} y={40} r={5} />
+      <path d={`M265 ${blockY + 32}v12h15`} fill="none" className="stroke-metal" strokeWidth="6" />
       <LoadBox x={280} y={blockY + 44} />
-      <Hand x={520} y={handY} onDown={onDown} />
+      <Hand x={390} y={handY} onDown={onDown} />
+      <ForceArrow x={432} y={handY - 25} dy={50} label="50 N" />
+      {[190, 240, 290, 340].map((x) => (
+        <ForceArrow key={x} x={x} y={blockY - 52} dy={-32} output />
+      ))}
+      <text x="412" y="350" className="fill-accent" fontSize="13">
+        4 strands share 200 N
+      </text>
     </g>
   );
 }

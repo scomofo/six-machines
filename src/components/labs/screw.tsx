@@ -1,4 +1,4 @@
-import { DialMarks } from "@/components/apparatus";
+import { Bolt, DialMarks, Dimension, ForceArrow, WorkSurface } from "@/components/apparatus";
 import { useRef, useState, type PointerEvent } from "react";
 import { CompareBar, Job, RangeField, Readouts, Stage } from "@/components/chrome";
 import type { LabProps } from "@/lib/course";
@@ -38,7 +38,7 @@ export function ScrewLab({ passed, onPass }: LabProps) {
   const headTop = boardTop - shankLen - headH + depthPx;
   const shankTop = headTop + headH;
   const tipY = shankTop + shankLen;
-  const gap = Math.max(8, pitch * 2.1);
+  const gap = pitch * 4.2;
 
   function commit(next: number) {
     const bounded = Math.max(0, Math.min(next, (2 * Math.PI * TARGET_DEPTH) / pitch));
@@ -112,7 +112,7 @@ export function ScrewLab({ passed, onPass }: LabProps) {
   const hint = error ?? (can ? readyHint : coach);
 
   return (
-    <div className="space-y-6">
+    <div className="bench-layout">
       <Stage
         label="Screw entering a board, with a handle you can turn"
         viewBox="0 0 720 420"
@@ -121,44 +121,77 @@ export function ScrewLab({ passed, onPass }: LabProps) {
         onPointerUp={onUp}
         onPointerCancel={onUp}
       >
-        <rect
-          x={48}
-          y={boardTop}
-          width={250}
-          height={200}
-          rx={8}
-          className="machine-wood"
-          strokeWidth={2}
-        />
-        <text x={64} y={boardTop + 22} fontSize={13} className="fill-muted">
-          Board
+        <WorkSurface y={382} />
+        <text x="64" y="34" className="fill-muted" fontSize="12">
+          SECTION VIEW
         </text>
-        <rect
-          x={154}
-          y={shankTop}
-          width={44}
-          height={shankLen}
-          className="machine-metal"
-          strokeWidth={2}
+        <rect x="48" y={boardTop} width="250" height="200" rx="6" className="machine-wood" />
+        <path
+          d={`M48 ${boardTop}l12 12h226l12-12 M286 ${boardTop + 12}V376`}
+          fill="none"
+          className="stroke-timber-grain"
         />
+        <rect
+          x="141"
+          y={boardTop}
+          width="70"
+          height="100"
+          className="fill-elevated"
+          opacity="0.7"
+        />
+        <path
+          d={`M141 ${boardTop}v100h70V${boardTop}`}
+          className="stroke-timber-grain"
+          fill="none"
+          strokeDasharray="3 4"
+        />
+        <path d={`M154 ${shankTop}h44V${tipY - 12}l-22 12-22-12Z`} className="machine-metal" />
         {threads.map((y) => (
-          <line
-            key={y}
-            x1={154}
-            y1={y}
-            x2={198}
-            y2={y + 6}
-            className="stroke-accent"
-            strokeWidth={2}
-            strokeLinecap="round"
-          />
+          <g key={y}>
+            <path
+              d={`M154 ${y}Q176 ${y + gap * 0.15} 198 ${y + gap * 0.55}`}
+              className="stroke-muted"
+              fill="none"
+              strokeWidth="4"
+            />
+            <path
+              d={`M154 ${y - 1}Q176 ${y + gap * 0.15 - 1} 198 ${y + gap * 0.55 - 1}`}
+              className="material-highlight"
+            />
+          </g>
         ))}
-        <rect x={132} y={headTop} width={88} height={headH} rx={3} className="fill-ink" />
-        <line x1={360} y1={48} x2={360} y2={380} className="stroke-line" strokeWidth={1} />
+        <rect x="132" y={headTop} width="88" height={headH} rx="3" className="machine-metal" />
+        <Bolt x={176} y={headTop + 8} r={5} />
+        <text x="64" y="349" className="fill-ink" fontSize="12">
+          Timber / cutaway
+        </text>
+        <path
+          d={`M321 ${boardTop}V${boardTop + TARGET_DEPTH * 4.2}`}
+          fill="none"
+          className="stroke-muted"
+        />
+        {[0, 2, 4, 6, 8, 10, 12].map((mm) => (
+          <g key={mm}>
+            <path d={`M316 ${boardTop + mm * 4.2}h10`} className="stroke-muted" />
+            <text x="333" y={boardTop + mm * 4.2 + 4} className="fill-muted" fontSize="10">
+              {mm}
+            </text>
+          </g>
+        ))}
+        <path d={`M303 ${tipY}h14`} className="stroke-accent" strokeWidth="3" />
+        <text x="322" y="258" className="fill-muted" fontSize="10">
+          mm
+        </text>
+        <ForceArrow x={244} y={headTop + 8} dy={45} output />
+        <line x1="379" y1="48" x2="379" y2="360" className="stroke-line" />
         <DialMarks cx={DIAL.x} cy={DIAL.y} radius={handleR + 18} />
-        <text x={DIAL.x} y={52} textAnchor="middle" fontSize={13} className="fill-muted">
+        <text x={DIAL.x} y="52" textAnchor="middle" fontSize="12" className="fill-muted">
+          HANDLE / TOP VIEW
+        </text>
+        <text x={DIAL.x} y="76" textAnchor="middle" fontSize="13" className="fill-effort">
           Clockwise advances
         </text>
+        <circle cx={DIAL.x} cy={DIAL.y} r="23" className="machine-metal" />
         <g transform={`rotate(${(theta * 180) / Math.PI} ${DIAL.x} ${DIAL.y})`}>
           <line
             x1={DIAL.x - handleR}
@@ -166,12 +199,31 @@ export function ScrewLab({ passed, onPass }: LabProps) {
             x2={DIAL.x + handleR}
             y2={DIAL.y}
             className="stroke-ink"
-            strokeWidth={6}
+            strokeWidth="12"
             strokeLinecap="round"
           />
-          <circle cx={DIAL.x + handleR} cy={DIAL.y} r={14} className="control-knob fill-accent" />
-          <circle cx={DIAL.x} cy={DIAL.y} r={5} className="fill-ink" />
+          <line
+            x1={DIAL.x - handleR + 5}
+            y1={DIAL.y - 2}
+            x2={DIAL.x + handleR - 5}
+            y2={DIAL.y - 2}
+            className="stroke-metal"
+            strokeWidth="5"
+            strokeLinecap="round"
+          />
+          <circle cx={DIAL.x + handleR} cy={DIAL.y} r="14" className="control-knob fill-effort" />
+          <Bolt x={DIAL.x} y={DIAL.y} r={7} />
         </g>
+        <Dimension
+          x1={DIAL.x}
+          x2={DIAL.x + handleR}
+          y={DIAL.y + handleR + 45}
+          label={`${n1(radius)} mm radius`}
+          input
+        />
+        <text x={DIAL.x} y="373" textAnchor="middle" className="fill-muted" fontSize="12">
+          {n1(turns)} turns · {n1(pitch)} mm per turn
+        </text>
         <circle
           cx={DIAL.x}
           cy={DIAL.y}
@@ -190,60 +242,62 @@ export function ScrewLab({ passed, onPass }: LabProps) {
           { label: "Advance", value: `${n1(turns * pitch)} mm` },
         ]}
       />
-      <CompareBar
-        value={effort}
-        mark={BUDGET}
-        valueLabel="Ideal effort at the handle"
-        valueText={`${n1(effort)} N`}
-        mode="under"
-        caption={`Hairline is the ${BUDGET} N your hand can give. The bar has to stay at or left of it.`}
-      />
-      <div className="space-y-4">
-        <RangeField
-          label="Pitch"
-          min={2}
-          max={12}
-          step={0.5}
-          value={pitch}
-          display={`${n1(pitch)} mm per turn`}
-          onChange={(value) => {
-            play.cancel();
-            last.current = null;
-            thetaRef.current = 0;
-            setTheta(0);
-            setPitch(value);
-            setError(null);
-          }}
+      <div className="bench-controls">
+        <CompareBar
+          value={effort}
+          mark={BUDGET}
+          valueLabel="Ideal effort at the handle"
+          valueText={`${n1(effort)} N`}
+          mode="under"
+          caption={`Hairline is the ${BUDGET} N your hand can give. The bar has to stay at or left of it.`}
         />
-        <RangeField
-          label="Handle radius"
-          min={25}
-          max={90}
-          step={1}
-          value={radius}
-          display={`${n1(radius)} mm`}
-          onChange={(value) => {
-            play.cancel();
-            last.current = null;
-            thetaRef.current = 0;
-            setTheta(0);
-            setRadius(value);
-            setError(null);
-          }}
-        />
+        <div className="space-y-4">
+          <RangeField
+            label="Pitch"
+            min={2}
+            max={12}
+            step={0.5}
+            value={pitch}
+            display={`${n1(pitch)} mm per turn`}
+            onChange={(value) => {
+              play.cancel();
+              last.current = null;
+              thetaRef.current = 0;
+              setTheta(0);
+              setPitch(value);
+              setError(null);
+            }}
+          />
+          <RangeField
+            label="Handle radius"
+            min={25}
+            max={90}
+            step={1}
+            value={radius}
+            display={`${n1(radius)} mm`}
+            onChange={(value) => {
+              play.cancel();
+              last.current = null;
+              thetaRef.current = 0;
+              setTheta(0);
+              setRadius(value);
+              setError(null);
+            }}
+          />
+        </div>
+        <Job
+          hint={hint}
+          tone={error ? "bad" : can ? (passed ? "done" : "ready") : "idle"}
+          action="Drive to 12 mm"
+          onAction={turn}
+          done={passed}
+        >
+          This is a single-start screw: lead (advance per turn) equals pitch (spacing between
+          threads). The wood resists with 800 N along the screw. Keep your effort at 25 N or under,
+          then turn clockwise until it advances 12 mm. Counterclockwise retracts to the starting
+          surface. Changing pitch or handle radius resets the trial.
+        </Job>
       </div>
-      <Job
-        hint={hint}
-        tone={error ? "bad" : can ? (passed ? "done" : "ready") : "idle"}
-        action="Drive to 12 mm"
-        onAction={turn}
-        done={passed}
-      >
-        This is a single-start screw: lead (advance per turn) equals pitch (spacing between
-        threads). The wood resists with 800 N along the screw. Keep your effort at 25 N or under,
-        then turn clockwise until it advances 12 mm. Counterclockwise retracts to the starting
-        surface. Changing pitch or handle radius resets the trial.
-      </Job>
     </div>
   );
 }

@@ -1,4 +1,13 @@
-import { DialMarks, LoadBlock } from "@/components/apparatus";
+import {
+  Bolt,
+  DialMarks,
+  Dimension,
+  ForceArrow,
+  LoadBlock,
+  Rope,
+  Sheave,
+  WorkSurface,
+} from "@/components/apparatus";
 import { useRef, useState, type PointerEvent } from "react";
 import { CompareBar, Job, RangeField, Readouts, Stage } from "@/components/chrome";
 import type { LabProps } from "@/lib/course";
@@ -96,7 +105,7 @@ export function WheelLab({ passed, onPass }: LabProps) {
   const hint = error ?? (can ? readyHint : coach);
 
   return (
-    <div className="space-y-6">
+    <div className="bench-layout">
       <Stage
         label="Wheel and axle lifting a bucket"
         viewBox="0 0 720 400"
@@ -105,39 +114,58 @@ export function WheelLab({ passed, onPass }: LabProps) {
         onPointerUp={onUp}
         onPointerCancel={onUp}
       >
+        <WorkSurface y={382} />
+        <path
+          d={`M${CX - 45} 372L${CX - 20} ${CY}H${CX + 20}L${CX + 45} 372Z`}
+          className="machine-wood"
+        />
+        <rect x={CX - 60} y="369" width="120" height="12" rx="3" className="machine-metal" />
+        <path
+          d="M577 382V168H623V382 M577 225H623 M577 315H623"
+          fill="none"
+          className="stroke-metal"
+          strokeWidth="8"
+        />
         <DialMarks cx={CX} cy={CY} radius={wheelR + 18} />
-        <text x={430} y={42} fontSize={13} className="fill-muted">
-          Clockwise winds the rope
+        <text x="442" y="55" fontSize="13" className="fill-muted">
+          One turn. A longer hand path.
         </text>
-        <line x1={CX + AXLE} y1={CY} x2={600} y2={CY} className="stroke-ink" strokeWidth={2} />
-        <line x1={600} y1={CY} x2={600} y2={bucketY} className="stroke-ink" strokeWidth={2} />
-        <circle cx={600} cy={CY} r={10} className="fill-elevated stroke-ink" strokeWidth={2} />
-        {[0, 1, 2, 3, 4, 5].map((spoke) => {
-          const a = pose + (spoke * Math.PI) / 3;
-          return (
-            <line
-              key={spoke}
-              x1={CX + Math.cos(a) * (AXLE + 4)}
-              y1={CY + Math.sin(a) * (AXLE + 4)}
-              x2={CX + Math.cos(a) * (wheelR - 6)}
-              y2={CY + Math.sin(a) * (wheelR - 6)}
+        <Sheave x={580} y={CY} r={20} angle={(theta * 180) / Math.PI} />
+        <Rope d={`M${CX} ${CY - AXLE}H580A20 20 0 0 1 600 ${CY}V${bucketY - 16}`} />
+        <g transform={`rotate(${(pose * 180) / Math.PI} ${CX} ${CY})`} pointerEvents="none">
+          {[0, 60, 120, 180, 240, 300].map((a) => (
+            <path
+              key={a}
+              d={`M${CX + AXLE} ${CY}H${CX + wheelR - 5}`}
+              transform={`rotate(${a} ${CX} ${CY})`}
               className="stroke-metal"
-              strokeWidth={4}
+              strokeWidth="9"
+              strokeLinecap="round"
             />
-          );
-        })}
-        <circle cx={CX} cy={CY} r={wheelR} className="fill-none stroke-ink" strokeWidth={8} />
-        <circle cx={CX} cy={CY} r={AXLE} className="fill-elevated stroke-accent" strokeWidth={6} />
+          ))}
+        </g>
+        <circle cx={CX} cy={CY} r={wheelR} className="fill-none stroke-ink" strokeWidth="12" />
+        <circle cx={CX} cy={CY} r={wheelR} className="fill-none stroke-metal" strokeWidth="5" />
+        <circle cx={CX} cy={CY} r={AXLE} className="machine-metal" strokeWidth="3" />
+        <circle cx={CX} cy={CY} r={AXLE - 5} className="fill-none stroke-rope" strokeWidth="7" />
+        <Bolt x={CX} y={CY} r={7} />
         <line
           x1={CX}
           y1={CY}
           x2={hx}
           y2={hy}
           className="stroke-ink"
-          strokeWidth={4}
+          strokeWidth="6"
           strokeLinecap="round"
         />
-        <circle cx={hx} cy={hy} r={14} className="control-knob fill-accent" />
+        <circle cx={hx} cy={hy} r="14" className="control-knob fill-effort" />
+        <Dimension
+          x1={CX}
+          x2={CX + wheelR}
+          y={CY + wheelR + 32}
+          label={`Wheel radius · ${n1(ratio)}× axle`}
+          input
+        />
         <circle
           cx={CX}
           cy={CY}
@@ -150,9 +178,10 @@ export function WheelLab({ passed, onPass }: LabProps) {
           d={`M572 ${bucketY}Q600 ${bucketY - 32}628 ${bucketY}`}
           fill="none"
           className="stroke-muted"
-          strokeWidth={2}
+          strokeWidth="3"
         />
         <LoadBlock x={560} y={bucketY} width={80} height={52} label="80 N" metal />
+        <ForceArrow x={658} y={bucketY + 35} dy={-50} output />
       </Stage>
       <Readouts
         items={[
@@ -162,42 +191,44 @@ export function WheelLab({ passed, onPass }: LabProps) {
           { label: "Turns", value: n1(Math.min(turns, 9)) },
         ]}
       />
-      <CompareBar
-        value={effort}
-        mark={BUDGET}
-        valueLabel="Ideal pull"
-        valueText={`${n1(effort)} N`}
-        mode="under"
-        caption={`Hairline is your ${BUDGET} N pull. The bar has to stay at or left of it.`}
-      />
-      <RangeField
-        label="Wheel radius"
-        min={2}
-        max={8}
-        step={0.1}
-        value={ratio}
-        display={`${n1(ratio)}× the axle`}
-        onChange={(value) => {
-          play.cancel();
-          last.current = null;
-          thetaRef.current = 0;
-          setTheta(0);
-          setRatio(value);
-          setError(null);
-        }}
-      />
-      <Job
-        hint={hint}
-        tone={error ? "bad" : can ? (passed ? "done" : "ready") : "idle"}
-        action="Turn once"
-        onAction={turn}
-        done={passed}
-      >
-        The bucket is 80 N. Your pull is 20 N. Size the wheel, then turn clockwise one full
-        revolution. Counterclockwise unwinds; the bucket stops at its starting floor. Changing
-        radius starts a fresh trial. The bucket travel is schematic; the radius ratio is drawn to
-        scale.
-      </Job>
+      <div className="bench-controls">
+        <CompareBar
+          value={effort}
+          mark={BUDGET}
+          valueLabel="Ideal pull"
+          valueText={`${n1(effort)} N`}
+          mode="under"
+          caption={`Hairline is your ${BUDGET} N pull. The bar has to stay at or left of it.`}
+        />
+        <RangeField
+          label="Wheel radius"
+          min={2}
+          max={8}
+          step={0.1}
+          value={ratio}
+          display={`${n1(ratio)}× the axle`}
+          onChange={(value) => {
+            play.cancel();
+            last.current = null;
+            thetaRef.current = 0;
+            setTheta(0);
+            setRatio(value);
+            setError(null);
+          }}
+        />
+        <Job
+          hint={hint}
+          tone={error ? "bad" : can ? (passed ? "done" : "ready") : "idle"}
+          action="Turn once"
+          onAction={turn}
+          done={passed}
+        >
+          The bucket is 80 N. Your pull is 20 N. Size the wheel, then turn clockwise one full
+          revolution. Counterclockwise unwinds; the bucket stops at its starting floor. Changing
+          radius starts a fresh trial. The bucket travel is schematic; the radius ratio is drawn to
+          scale.
+        </Job>
+      </div>
     </div>
   );
 }
