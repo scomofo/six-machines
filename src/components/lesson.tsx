@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { Button, RangeField } from "@/components/chrome";
 import {
   BEATS,
+  COMPOUNDS,
   FEEL,
+  FIELD_GUIDE,
   MACHINES,
   PREDICT,
   SCENES,
@@ -12,6 +14,7 @@ import {
   type BeatId,
   type MachineId,
   type PredictSpec,
+  type Scene,
 } from "@/lib/course";
 import { cn } from "@/lib/cn";
 import { n1 } from "@/lib/format";
@@ -395,6 +398,27 @@ export function Bargain({
             );
           })}
         </ul>
+        <h2 className="mt-8 text-lg font-medium">Taken apart</h2>
+        <ul className="mt-4 space-y-3">
+          {COMPOUNDS.map((compound) => (
+            <li
+              key={compound.id}
+              className="rounded-lg border border-line bg-elevated px-4 py-3"
+            >
+              <p className="font-medium">{compound.name}</p>
+              <ul className="mt-2 space-y-1">
+                {compound.parts.map((part) => {
+                  const name = MACHINES.find((item) => item.id === part.machine)?.name;
+                  return (
+                    <li key={part.part} className="text-sm text-pretty text-muted">
+                      <span className="font-medium text-ink">{part.part}</span> — {name}. {part.job}
+                    </li>
+                  );
+                })}
+              </ul>
+            </li>
+          ))}
+        </ul>
         <div className="mt-6">
           <Button variant="ghost" onClick={() => setReplay(true)}>
             Name them again
@@ -404,13 +428,227 @@ export function Bargain({
     );
   }
   return (
-    <BargainRound
+    <BargainFlow
       key={replay ? "replay" : "first"}
       onDone={() => {
         onDone();
         setReplay(false);
       }}
     />
+  );
+}
+
+function BargainFlow({ onDone }: { onDone: () => void }) {
+  const [stage, setStage] = useState<"scenes" | "compound">("scenes");
+  if (stage === "scenes") {
+    return <BargainRound onDone={() => setStage("compound")} />;
+  }
+  return <CompoundStage onDone={onDone} />;
+}
+
+function CompoundStage({ onDone }: { onDone: () => void }) {
+  const [index, setIndex] = useState(0);
+  const [found, setFound] = useState<string[]>([]);
+  const compound = COMPOUNDS[index];
+  if (!compound) return null;
+  const allFound = compound.parts.every((part) => found.includes(part.part));
+
+  function reveal(part: string) {
+    setFound((current) => (current.includes(part) ? current : [...current, part]));
+  }
+
+  function next() {
+    if (index >= COMPOUNDS.length - 1) {
+      onDone();
+      return;
+    }
+    setIndex((current) => current + 1);
+    setFound([]);
+  }
+
+  return (
+    <section className="max-w-xl">
+      <p className="font-mono text-xs text-muted tabular-nums">
+        {String(index + 1).padStart(2, "0")} of {String(COMPOUNDS.length).padStart(2, "0")}
+      </p>
+      <h1 className="display mt-1">Compound machines</h1>
+      <p className="mt-3 text-pretty text-muted">
+        Real tools hide several machines. Tap each part to name the one inside it.
+      </p>
+      <h2 className="mt-6 text-lg font-medium">{compound.name}</h2>
+      <p className="mt-1 text-sm text-muted">{compound.line}</p>
+      <ul className="mt-4 space-y-2">
+        {compound.parts.map((part) => {
+          const revealed = found.includes(part.part);
+          const name = MACHINES.find((item) => item.id === part.machine)?.name;
+          return (
+            <li key={part.part}>
+              <button
+                type="button"
+                onClick={() => reveal(part.part)}
+                className={cn(
+                  "w-full rounded-lg border px-4 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+                  revealed ? "border-line bg-elevated" : "border-line bg-elevated hover:bg-surface",
+                )}
+              >
+                <span className="flex items-center justify-between gap-2">
+                  <span className="font-medium">{part.part}</span>
+                  {revealed ? (
+                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-ok">
+                      <Check className="size-3.5" aria-label="Revealed" />
+                      {name}
+                    </span>
+                  ) : (
+                    <span className="text-sm text-muted">Tap to name it</span>
+                  )}
+                </span>
+                {revealed ? <span className="mt-1 block text-sm text-muted">{part.job}</span> : null}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {allFound ? (
+        <div className="mt-6">
+          <Button onClick={next}>
+            {index >= COMPOUNDS.length - 1 ? "Close the book" : "Next machine"}
+          </Button>
+        </div>
+      ) : (
+        <p role="status" className="mt-4 text-sm text-muted">
+          {compound.parts.length - found.length} hidden{" "}
+          {compound.parts.length - found.length === 1 ? "machine" : "machines"} left in this{" "}
+          {compound.name.toLowerCase()}.
+        </p>
+      )}
+    </section>
+  );
+}
+
+export function FieldGuide() {
+  const [step, setStep] = useState(0);
+  const [picked, setPicked] = useState<MachineId | null>(null);
+  const [misses, setMisses] = useState(0);
+  const [score, setScore] = useState(0);
+  const [finished, setFinished] = useState(false);
+
+  function choose(scene: Scene, id: MachineId) {
+    if (picked === scene.answer) return;
+    setPicked(id);
+    if (id === scene.answer) {
+      if (misses === 0) setScore((count) => count + 1);
+    } else {
+      setMisses((count) => count + 1);
+    }
+  }
+
+  function next() {
+    if (step >= FIELD_GUIDE.length - 1) {
+      setFinished(true);
+      return;
+    }
+    setStep((current) => current + 1);
+    setPicked(null);
+    setMisses(0);
+  }
+
+  function restart() {
+    setStep(0);
+    setPicked(null);
+    setMisses(0);
+    setScore(0);
+    setFinished(false);
+  }
+
+  if (finished) {
+    return (
+      <section className="max-w-xl">
+        <p className="font-mono text-xs text-muted tabular-nums">FIELD GUIDE</p>
+        <h1 className="display mt-1">Walk the world</h1>
+        <p className="mt-3 text-pretty">
+          {score} of {FIELD_GUIDE.length} named on the first try.
+        </p>
+        <ul className="mt-6 space-y-3">
+          {FIELD_GUIDE.map((scene) => {
+            const name = MACHINES.find((item) => item.id === scene.answer)?.name;
+            return (
+              <li key={scene.id} className="rounded-lg border border-line bg-elevated px-4 py-3">
+                <p className="text-pretty">{scene.prompt}</p>
+                <p className="mt-2 text-sm font-medium text-ok">{name}</p>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-6">
+          <Button variant="ghost" onClick={restart}>
+            Walk it again
+          </Button>
+        </div>
+      </section>
+    );
+  }
+
+  const scene = FIELD_GUIDE[step];
+  if (!scene) return null;
+  const matched = picked === scene.answer;
+  const status = matched
+    ? scene.why
+    : picked == null
+      ? "Choose the machine."
+      : misses >= 2
+        ? scene.why
+        : scene.nudge;
+
+  return (
+    <section className="max-w-xl">
+      <p className="font-mono text-xs text-muted tabular-nums">
+        {String(step + 1).padStart(2, "0")} of {String(FIELD_GUIDE.length).padStart(2, "0")}
+      </p>
+      <h1 className="display mt-1">Field guide</h1>
+      <p className="mt-3 text-pretty text-muted">
+        Everyday objects, hiding the six machines. Name the one doing the work.
+      </p>
+      <p className="mt-6 text-pretty">{scene.prompt}</p>
+      <div
+        className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3"
+        role="group"
+        aria-label="Machines"
+      >
+        {MACHINES.map((item) => {
+          const correct = matched && item.id === scene.answer;
+          const wrong = picked === item.id && !matched;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => choose(scene, item.id)}
+              className={cn(
+                "min-h-11 rounded-lg border px-3 py-2 text-left text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+                correct && "border-ok bg-elevated text-ok",
+                wrong && "border-warn text-warn",
+                !correct && !wrong && "border-line bg-elevated hover:bg-surface",
+              )}
+            >
+              {item.name}
+            </button>
+          );
+        })}
+      </div>
+      <p
+        role="status"
+        className={cn(
+          "mt-4 text-sm text-pretty",
+          matched ? "text-ok" : picked ? "text-warn" : "text-muted",
+        )}
+      >
+        {status}
+      </p>
+      {matched ? (
+        <div className="mt-4">
+          <Button onClick={next}>{step >= FIELD_GUIDE.length - 1 ? "Finish" : "Next"}</Button>
+        </div>
+      ) : null}
+    </section>
   );
 }
 

@@ -13,7 +13,7 @@ import { isMachineId, MACHINES, type BeatId, type LabProps, type MachineId } fro
 import { cn } from "@/lib/cn";
 import { useProgress } from "@/lib/progress";
 
-import { Bargain, BeatRail, PredictBoard, TradeBoard } from "@/components/lesson";
+import { Bargain, BeatRail, FieldGuide, PredictBoard, TradeBoard } from "@/components/lesson";
 
 const LABS: Record<MachineId, (props: LabProps) => ReactNode> = {
   lever: LeverLab,
@@ -26,7 +26,14 @@ const LABS: Record<MachineId, (props: LabProps) => ReactNode> = {
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>) => ({
-    m: search.m === "bargain" ? ("bargain" as const) : isMachineId(search.m) ? search.m : "lever",
+    m:
+      search.m === "bargain"
+        ? ("bargain" as const)
+        : search.m === "field"
+          ? ("field" as const)
+          : isMachineId(search.m)
+            ? search.m
+            : "lever",
   }),
   component: CoursePage,
 });
@@ -90,6 +97,9 @@ function CoursePage() {
           <Button variant="ghost" onClick={() => navigate({ search: { m: "bargain" } })}>
             The bargain{capstone ? " ✓" : ""}
           </Button>
+          <Button variant="ghost" onClick={() => navigate({ search: { m: "field" } })}>
+            Field guide
+          </Button>
         </nav>
         <main className="min-w-0">
           {m === "bargain" ? (
@@ -103,6 +113,8 @@ function CoursePage() {
                 navigate({ search: { m: id } });
               }}
             />
+          ) : m === "field" ? (
+            <FieldGuide />
           ) : (
             <div key={`${machine.id}-${resetEpoch}`}>
               {count === 6 ? (

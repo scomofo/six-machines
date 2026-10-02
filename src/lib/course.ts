@@ -325,13 +325,15 @@ export const PREDICT: Record<MachineId, PredictSpec> = {
   },
 };
 
-export const SCENES: {
+export type Scene = {
   id: string;
   prompt: string;
   answer: MachineId;
   nudge: string;
   why: string;
-}[] = [
+};
+
+export const SCENES: Scene[] = [
   {
     id: "dock",
     prompt: "A crate must rise onto a dock. You can walk a long way. You cannot lift it.",
@@ -374,5 +376,151 @@ export const SCENES: {
     answer: "wheel",
     nudge: "Your hands take the long circle. The shaft takes the short one.",
     why: "Wheel and axle. A bigger radius multiplies the twist on the valve.",
+  },
+];
+
+export const FIELD_GUIDE: Scene[] = [
+  {
+    id: "doorknob",
+    prompt: "A round knob turns in your palm. The latch bolt slides on a much smaller spindle.",
+    answer: "wheel",
+    nudge: "Your hand takes the wide circle. The spindle takes the narrow one.",
+    why: "Wheel and axle. The knob's wide radius multiplies the twist on the latch spindle.",
+  },
+  {
+    id: "knife",
+    prompt: "The blade sinks into the onion. The cutting edge is far thinner than the spine.",
+    answer: "wedge",
+    nudge: "The blade itself is a ramp, driven down.",
+    why: "A kitchen knife is a wedge. A thin edge trades a long cut for a hard sideways push.",
+  },
+  {
+    id: "wheelchair-ramp",
+    prompt: "The ramp runs the full length of the steps. Same entrance, longer way in.",
+    answer: "incline",
+    nudge: "The rise is fixed. The run is stretched.",
+    why: "An inclined plane. A long, gentle run trades distance for a push a chair can manage.",
+  },
+  {
+    id: "flagpole",
+    prompt: "The halyard runs over the truck at the top of the pole. You haul down; the flag climbs.",
+    answer: "pulley",
+    nudge: "The rope reverses direction at the top.",
+    why: "A pulley turns the pull around. The truck is a grooved wheel; more strands would share a heavier load.",
+  },
+  {
+    id: "jar-lid",
+    prompt: "The lid turns a quarter-turn and seals. The glass thread walks it down onto the rim.",
+    answer: "screw",
+    nudge: "The ramp is wrapped around the neck.",
+    why: "The thread is an inclined plane wrapped around the jar. Turning walks the lid down.",
+  },
+  {
+    id: "seesaw",
+    prompt: "Two riders, one board, one pivot. The heavier rider scoots inward to balance.",
+    answer: "lever",
+    nudge: "A bar and a pivot. The heavy side shortens its arm.",
+    why: "A class 1 lever. Shortening the load arm balances a heavier rider with the same push.",
+  },
+  {
+    id: "screwdriver",
+    prompt: "The fat handle turns in your fist. The tip bites the screw head.",
+    answer: "wheel",
+    nudge: "Your hand takes the wide circle. The shaft takes the narrow one.",
+    why: "Wheel and axle. The handle's wide radius multiplies the twist delivered at the tip.",
+  },
+  {
+    id: "axe",
+    prompt: "The head drives into the round. The cheeks force the two halves apart.",
+    answer: "wedge",
+    nudge: "The head itself is a ramp, driven into the seam.",
+    why: "An axe head is a wedge. Depth driven in becomes a splitting push to the sides.",
+  },
+  {
+    id: "crane",
+    prompt:
+      "The hook hangs from a block. The cable reeves through several sheaves before it reaches the winch.",
+    answer: "pulley",
+    nudge: "Many strands share the load.",
+    why: "Block and tackle. Each supporting strand takes a share of the weight, at the cost of much more cable.",
+  },
+  {
+    id: "staircase",
+    prompt: "Each step is a small rise. The whole flight stretches the climb over a long run.",
+    answer: "incline",
+    nudge: "Many small rises, one long run.",
+    why: "A staircase is an inclined plane broken into steps. The long run eases the climb.",
+  },
+];
+
+export type CompoundPart = {
+  part: string;
+  machine: MachineId;
+  job: string;
+};
+
+export type CompoundMachine = {
+  id: string;
+  name: string;
+  line: string;
+  parts: CompoundPart[];
+};
+
+export const COMPOUNDS: CompoundMachine[] = [
+  {
+    id: "bicycle",
+    name: "Bicycle",
+    line: "Three machines in one frame.",
+    parts: [
+      {
+        part: "Wheels",
+        machine: "wheel",
+        job: "The rim is the wheel, the hub the axle — every turn walks the road.",
+      },
+      {
+        part: "Brake handles",
+        machine: "lever",
+        job: "A short pull at the grip becomes a hard squeeze at the caliper.",
+      },
+      {
+        part: "Frame bolts",
+        machine: "screw",
+        job: "Threads turn a twist into a clamping hold.",
+      },
+    ],
+  },
+  {
+    id: "wheelbarrow",
+    name: "Wheelbarrow",
+    line: "A lever that rolls.",
+    parts: [
+      {
+        part: "Handles",
+        machine: "lever",
+        job: "The wheel is the fulcrum; your hands take the long arm.",
+      },
+      {
+        part: "Wheel",
+        machine: "wheel",
+        job: "Wheel and axle — the barrow rolls instead of dragging.",
+      },
+    ],
+  },
+  {
+    id: "scissors",
+    name: "Scissors",
+    line: "Two machines crossing.",
+    parts: [
+      {
+        part: "Handles",
+        machine: "lever",
+        job: "Two levers sharing one fulcrum at the pivot screw.",
+      },
+      {
+        part: "Blades",
+        machine: "wedge",
+        job: "Each blade is a wedge; the crossing edges split as they close.",
+      },
+    ],
   },
 ];
