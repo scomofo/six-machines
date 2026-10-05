@@ -175,7 +175,7 @@ export function WheelLab({ passed, onPass }: LabProps) {
           onPointerDown={onDown}
         />
         <path
-          d={`M572 ${bucketY}Q600 ${bucketY - 32}628 ${bucketY}`}
+          d={`M572 ${bucketY}Q600 ${bucketY - 32} 628 ${bucketY}`}
           fill="none"
           className="stroke-muted"
           strokeWidth="3"

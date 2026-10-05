@@ -66,7 +66,7 @@ function CoursePage() {
           className="machine-nav flex min-w-0 gap-2 overflow-x-auto lg:flex-col lg:gap-2 lg:overflow-visible"
         >
           {MACHINES.map((item) => {
-            const active = item.id === machine.id;
+            const active = item.id === m;
             return (
               <button
                 key={item.id}
@@ -94,7 +94,12 @@ function CoursePage() {
               </button>
             );
           })}
-          <Button variant="ghost" onClick={() => navigate({ search: { m: "bargain" } })}>
+          <Button
+            variant="ghost"
+            aria-current={m === "bargain" ? "page" : undefined}
+            className={m === "bargain" ? "bg-elevated" : undefined}
+            onClick={() => navigate({ search: { m: "bargain" } })}
+          >
             The bargain{capstone ? " ✓" : ""}
           </Button>
         </nav>
