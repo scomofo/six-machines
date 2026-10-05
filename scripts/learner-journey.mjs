@@ -10,7 +10,7 @@ import { checkedOutputPath, checkedUrl } from "./browser-guard.mjs";
 const url = checkedUrl(process.argv[2]);
 const folder = checkedOutputPath(
   process.argv[3] ?? "/workspace/screenshots/six-machines-journey",
-  ["/workspace"],
+  ["/workspace/screenshots"],
   "journey output",
 );
 mkdirSync(folder, { recursive: true });
