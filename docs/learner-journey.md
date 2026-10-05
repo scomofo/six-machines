@@ -18,7 +18,10 @@ The standalone Playwright script exits nonzero on failure. It writes
 `verdict.json`, a trace for each run, pulley and completion screenshots, and a
 failure screenshot when applicable. Use distinct output folders for development
 and built output. Browser acceptance is a separate command from `npm test` and
-requires a running server.
+requires a running server. Output folders must be strictly inside
+`/workspace/screenshots/`; repository paths, sibling directories and `..` escapes
+are rejected before creating files or launching Chromium. The default is
+`/workspace/screenshots/six-machines-journey`.
 
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` optionally selects an installed Chromium.
 `JOURNEY_QA_ISOLATE_BRIDGE=true` optionally replaces only the external Grok
@@ -89,3 +92,27 @@ Completion and desktop screenshots were visually inspected.
 This closes the full-course software acceptance gap. It does not establish
 mobile coverage, other browser engines, accessibility certification, independent
 learner mastery, or new scientific/content certification.
+
+## Artifact-path review follow-up — 5 October 2026
+
+PR #6 had already merged into main `42d5e3e05fa5155ece3ea40b259379f116ae1248`
+when its unresolved P1 was addressed. The journey now limits its output to
+subdirectories of `/workspace/screenshots`. Seven CLI regressions exercise the
+actual entry point and guard, intercepting only directory creation so the tests
+need no browser, server or writable `/workspace`. They accept the default and a
+nested screenshots folder; reject `/workspace/six-machines`, `..` traversal, a
+lookalike sibling, the screenshots root itself and `/tmp`; and verify rejection
+happens before any directory creation. The original allowlist failed this check.
+
+After the fix, all 274 tests passed (219 script + 55 TypeScript), as did typecheck,
+production build and formatting of the changed scripts. Lint had zero errors
+and the same existing unused-directive warning. Development and production each
+passed both complete journeys (four runs total, zero browser errors), writing
+screenshots, traces and verdicts to `six-machines-path-guard-dev` and
+`six-machines-path-guard-built` beneath the approved root. Both desktop smoke
+checks passed with no baseline divergence; screenshots were visually inspected.
+The direct CLI also rejected `/workspace/six-machines` with exit status 1.
+
+These checks used the same Node, Playwright, Chromium and explicit external-bridge
+isolation described above. No application code, dependencies or course assertions
+changed in this follow-up.
