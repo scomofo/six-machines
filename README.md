@@ -1,14 +1,8 @@
 # Six Machines
 
-An interactive course in the six classic simple machines — lever, wheel and
-axle, pulley, inclined plane, wedge, and screw. Every machine is taught the
-same way: one idea, stated as a bargain. You trade force for distance, and the
-course makes you feel the trade, predict its size, and then work it with your
-hands before it counts as learned.
+Six Machines is an interactive course in the six classic simple machines — lever, wheel and axle, pulley, inclined plane, wedge, and screw. Every machine is taught the same way: one idea, stated as a bargain. You trade force for distance, and the course makes you feel the trade, predict its size, and then work it with your hands before it counts as learned.
 
-React 19 + TanStack Start. All curriculum content is data in
-`src/lib/course.ts`; progress is stored in the browser (`localStorage`), no
-account or database is involved.
+It's React 19 + TanStack Start. All curriculum content is data in `src/lib/course.ts`; progress is stored in the browser (`localStorage`), and no account or database is involved.
 
 ## Run it
 
@@ -17,13 +11,7 @@ npm ci
 npm run dev   # Vite dev server, port 5173 by default
 ```
 
-Development defaults to 5173 and the built preview to 4173, each with
-automatic fallback to an available port. Configure with `DEV_PORT` / `PORT`
-(dev), `PREVIEW_PORT` / `PORT` (preview), or `npm run dev -- --port 5300`.
-Use the URL Vite actually reports. See `AGENTS.project.md` and
-`docs/dev-launcher.md` for the launch contract. The course is a single page;
-the machine is selected with the `?m=` query parameter (`lever`, `wheel`,
-`pulley`, `incline`, `wedge`, `screw`, or `bargain` for the review).
+Development defaults to 5173 and the built preview to 4173, each with automatic fallback to an available port. Configure with `DEV_PORT` / `PORT` (dev), `PREVIEW_PORT` / `PORT` (preview), or `npm run dev -- --port 5300`. Use the URL Vite actually reports. The launch contract is in `AGENTS.project.md` and `docs/dev-launcher.md`. The course is a single page; the machine is selected with the `?m=` query parameter (`lever`, `wheel`, `pulley`, `incline`, `wedge`, `screw`, or `bargain` for the review).
 
 ## The six machines
 
@@ -36,48 +24,25 @@ the machine is selected with the `?m=` query parameter (`lever`, `wheel`,
 | 05 | Wedge | length ÷ thickness | A thinner wedge needs more depth and answers with a harder sideways push |
 | 06 | Screw | 2π × handle radius ÷ pitch | A finer pitch takes more turns and less effort for the same depth |
 
-Each machine also names where you already know it from — a crowbar, a
-doorknob, a flag hoist, a loading ramp, an axe, a jar lid.
+Each machine also names where you already know it from — a crowbar, a doorknob, a flag hoist, a loading ramp, an axe, a jar lid.
 
 ## How a lesson runs
 
 Every lesson is three beats, in order:
 
-1. **Feel** — one slider drives the machine's key dimension (fulcrum position,
-   wheel-to-axle ratio, strand count, slope, wedge thickness, screw pitch).
-   Two readouts move against each other — effort in newtons and the distance
-   your hand travels — while the work, effort × distance, stays in joules.
-   The point lands physically before any formula is named.
-2. **Predict** — a worked scenario with real numbers ("The crate is 120 N and
-   sits 0.4 m from the fulcrum. Your hand is 1.6 m from the fulcrum. How hard
-   do you push?"). You commit to a number on a slider and lock it; an answer
-   inside the stated tolerance passes. A hint is available, and the "why"
-   shows the full calculation afterwards.
-3. **Bench** — the hands-on rig for that machine: drag, turn, haul or drive
-   the apparatus itself and complete the task it sets.
+1. **Feel** — one slider drives the machine's key dimension (fulcrum position, wheel-to-axle ratio, strand count, slope, wedge thickness, screw pitch). Two readouts move against each other — effort in newtons and the distance your hand travels — while the work, effort × distance, stays in joules. The point lands physically before any formula is named.
+2. **Predict** — a worked scenario with real numbers ("The crate is 120 N and sits 0.4 m from the fulcrum. Your hand is 1.6 m from the fulcrum. How hard do you push?"). You commit to a number on a slider and lock it; an answer inside the stated tolerance passes. A hint is available, and the "why" shows the full calculation afterwards.
+3. **Bench** — the hands-on rig for that machine: drag, turn, haul or drive the apparatus itself and complete the task it sets.
 
-Finishing all three beats completes the lesson. Progress — each beat of each
-machine, plus the capstone — persists in `localStorage` under
-`six-machines-v2` (a legacy `six-machines-v1` record is migrated on load), and
-can be reset from the page.
+Finishing all three beats completes the lesson. Progress — each beat of each machine, plus the capstone — persists in `localStorage` under `six-machines-v2` (a legacy `six-machines-v1` record is migrated on load), and can be reset from the page.
 
 ### The pulley bench
 
-The pulley gets the fullest rig (`src/components/pulley-rig.tsx`,
-`src/lib/pulley.ts`). The load is 200 N and your pull budget is 50 N, so one
-to three strands cannot lift it — the rig tells you the effort the arrangement
-still needs and refuses the haul. Rig 4, 5 or 6 supporting strands (the rope
-geometry, including which end the rope starts from and which segment is the
-free end, is computed per strand count), then haul a full metre of rope by
-dragging; the load rises by rope ÷ strands. Note the 2-strand case pulls the
-other way.
+The pulley gets the fullest rig (`src/components/pulley-rig.tsx`, `src/lib/pulley.ts`). The load is 200 N and your pull budget is 50 N, so one to three strands can't lift it — the rig tells you the effort the arrangement still needs and refuses the haul. Rig 4, 5 or 6 supporting strands (the rope geometry, including which end the rope starts from and which segment is the free end, is computed per strand count), then haul a full metre of rope by dragging; the load rises by rope ÷ strands. Note the 2-strand case pulls the other way.
 
 ### The Bargain (capstone)
 
-After the lessons, **The bargain** presents six short scenes — a crate that
-must rise onto a dock, a flush nail, a flag, a log that will not split, a
-tight lid, a stiff valve — and asks which machine each one is. Answering all
-six completes the course.
+After the lessons, **The bargain** presents six short scenes — a crate that must rise onto a dock, a flush nail, a flag, a log that will not split, a tight lid, a stiff valve — and asks which machine each one is. Answering all six completes the course.
 
 ## Files
 
@@ -109,9 +74,7 @@ docs/
 scripts/                    Dev launcher, preview and check tools (shared scaffold)
 ```
 
-The `src/lib/auth`, `src/lib/app-data` and most of `scripts/` are the shared
-App Builder scaffold the project was exported with; the course itself runs
-entirely in the browser.
+The `src/lib/auth`, `src/lib/app-data` and most of `scripts/` are the shared App Builder scaffold the project was exported with; the course itself runs entirely in the browser.
 
 ## Quality checks
 
@@ -124,10 +87,7 @@ npm run lint        # eslint
 npm run check:auth  # auth-invariant check over the scaffold
 ```
 
-The curriculum tests execute the actual TypeScript course modules through the
-installed TypeScript compiler (`scripts/curriculum-loader.mjs`), so the
-numbers in `course.ts` and the pulley model are checked as shipped, not as a
-copy.
+The curriculum tests run the actual TypeScript course modules through the installed TypeScript compiler (`scripts/curriculum-loader.mjs`), so the numbers in `course.ts` and the pulley model are checked as shipped, not as a copy.
 
 Browser acceptance is separate from `npm test` and needs a running server:
 
@@ -135,11 +95,8 @@ Browser acceptance is separate from `npm test` and needs a running server:
 npm run test:journey -- <actual-server-url> /workspace/screenshots/six-machines-journey
 ```
 
-It drives two full desktop journeys in Chromium — one uninterrupted run
-through all six lessons and all six Bargain scenes, and one that reloads after
-every awarded beat to prove progress persists — and writes a verdict, traces
-and screenshots. The full contract is in `docs/learner-journey.md`.
+It drives two full desktop journeys in Chromium — one uninterrupted run through all six lessons and all six Bargain scenes, and one that reloads after every awarded beat to prove progress persists — and writes a verdict, traces and screenshots. The full contract is in `docs/learner-journey.md`.
 
 ---
 
-Exported from a Grok App Builder project.
+This project started as a Grok App Builder export.
